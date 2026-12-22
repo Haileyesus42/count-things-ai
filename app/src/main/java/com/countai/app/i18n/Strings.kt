@@ -1,0 +1,261 @@
+package com.countai.app.i18n
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+
+enum class Lang { EN, AM }
+
+/**
+ * Every user-facing string. Amharic follows the design canvas copy, which is still
+ * a draft and needs a native-speaker review before release.
+ */
+data class S(
+    val lang: Lang,
+    // Welcome
+    val welcomeTitle: String,
+    val welcomeBody: String,
+    val language: String,
+    val whatCount: String,
+    val jobs: List<Pair<String, String>>,
+    val changeAnytime: String,
+    val startCounting: String,
+    // Camera
+    val countsLeft: (Int) -> String,
+    val sharp: String,
+    val closeEnough: String,
+    val shootStraight: String,
+    val aiAuto: String,
+    val manualFree: String,
+    val tapOnce: String,
+    // Counting
+    val counting: String,
+    val stepCheck: String,
+    val stepWhat: String,
+    val stepCount: String,
+    val stepMerge: String,
+    val countingNote: String,
+    val cancel: String,
+    // Result
+    val aiFound: String,
+    val rebarEnds: String,
+    val highConfidence: String,
+    val marksToCheck: (Int) -> String,
+    val check: String,
+    val wrongThing: String,
+    val bundles: String,
+    val fixMarks: String,
+    val saveCount: String,
+    val countedIn: String,
+    // Fix
+    val fixTitle: String,
+    val fixHint: String,
+    val undo: String,
+    val done: String,
+    val removed: (Int) -> String,
+    // Poor photo
+    val tooBlurry: String,
+    val tooBlurryBody: String,
+    val forSharp: String,
+    val tip1: String,
+    val tip2: String,
+    val tip3: String,
+    val noCredit: String,
+    val retake: String,
+    // Manual
+    val manualTitle: String,
+    val manualHint: String,
+    val clear: String,
+    val save: String,
+    // History
+    val history: String,
+    val today: String,
+    val yesterday: String,
+    val waiting: String,
+    val emptyHistory: String,
+    // Credits
+    val credits: String,
+    val creditsLeft: String,
+    val packs: List<String>,
+    val payWith: String,
+    val buy: String,
+    val creditsNote: String,
+    // Tabs and common
+    val tabCount: String,
+    val tabHistory: String,
+    val tabCredits: String,
+    val back: String,
+    val saved: String,
+    val time: (Int, Int) -> String,
+)
+
+private fun ethTime(h24: Int, m: Int): String {
+    // Ethiopian local time: the day starts at 6:00 (12 in local time).
+    val local = ((h24 - 6) % 12 + 12) % 12
+    val shown = if (local == 0) 12 else local
+    val part = when (h24) {
+        in 6..11 -> "ጠዋት"
+        in 12..17 -> "ከሰዓት"
+        in 18..23 -> "ምሽት"
+        else -> "ሌሊት"
+    }
+    return "$part $shown:${m.toString().padStart(2, '0')}"
+}
+
+val En = S(
+    lang = Lang.EN,
+    welcomeTitle = "Snap a photo.\nGet the count.",
+    welcomeBody = "AI finds what you're counting and marks every one. No boxes, no typing.",
+    language = "Language",
+    whatCount = "What do you count most?",
+    jobs = listOf(
+        "Construction" to "Rebar, pipes, blocks",
+        "Poultry & eggs" to "Eggs, trays, birds",
+        "Pharmacy" to "Pills, boxes",
+        "Warehouse" to "Cartons, sacks",
+        "Farm" to "Seedlings, produce",
+        "Other" to "Anything else",
+    ),
+    changeAnytime = "Change this anytime. No account needed.",
+    startCounting = "Start counting",
+    countsLeft = { "$it counts" },
+    sharp = "Sharp",
+    closeEnough = "Close enough",
+    shootStraight = "Shoot straight at the ends",
+    aiAuto = "AI AUTO",
+    manualFree = "MANUAL · FREE",
+    tapOnce = "Tap once. AI decides what to count.",
+    counting = "Counting…",
+    stepCheck = "Photo checked",
+    stepWhat = "Found: rebar ends",
+    stepCount = "Counting each one",
+    stepMerge = "Double-checking",
+    countingNote = "No signal? The photo waits in History and counts when you're back online.",
+    cancel = "Cancel",
+    aiFound = "AI found: rebar ends",
+    rebarEnds = "rebar ends",
+    highConfidence = "High confidence",
+    marksToCheck = { "$it marks worth a quick look" },
+    check = "Check",
+    wrongThing = "Wrong thing? Tap to recount",
+    bundles = "Bundles · 1",
+    fixMarks = "Fix marks",
+    saveCount = "Save count",
+    countedIn = "Counted in 3.2 s · photo removed from server after counting",
+    fixTitle = "Fix marks",
+    fixHint = "Tap a mark to remove it. Tap an empty spot to add one.",
+    undo = "Undo",
+    done = "Done",
+    removed = { "$it removed" },
+    tooBlurry = "Too blurry to count well",
+    tooBlurryBody = "The phone moved while the photo was taken, so the edges of each item are hard to see.",
+    forSharp = "For a sharp photo",
+    tip1 = "Hold the phone with both hands",
+    tip2 = "Tap the items on screen to focus",
+    tip3 = "Wait for the green Sharp check",
+    noCredit = "No credit was used",
+    retake = "Retake photo",
+    manualTitle = "Manual count",
+    manualHint = "Tap each item. Free and works offline.",
+    clear = "Clear",
+    save = "Save",
+    history = "History",
+    today = "Today",
+    yesterday = "Yesterday",
+    waiting = "Waiting for signal",
+    emptyHistory = "Your saved counts appear here.",
+    credits = "Credits",
+    creditsLeft = "counts left",
+    packs = listOf("20 counts", "100 counts", "500 counts"),
+    payWith = "Pay with",
+    buy = "Buy",
+    creditsNote = "1 photo = 1 count. Blurry photos are free. Manual counting is always free.",
+    tabCount = "Count",
+    tabHistory = "History",
+    tabCredits = "Credits",
+    back = "Back",
+    saved = "Saved",
+    time = { h, m -> "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}" },
+)
+
+val Am = S(
+    lang = Lang.AM,
+    welcomeTitle = "ፎቶ ያንሱ።\nቁጥሩን ያግኙ።",
+    welcomeBody = "AI የሚቆጥሩትን ለይቶ እያንዳንዱን ምልክት ያደርጋል። ሳጥን መሳል ወይም መጻፍ አያስፈልግም።",
+    language = "ቋንቋ",
+    whatCount = "በብዛት የሚቆጥሩት ምንድን ነው?",
+    jobs = listOf(
+        "ግንባታ" to "ፌሮ፣ ቱቦ፣ ብሎኬት",
+        "የዶሮ እርባታ" to "እንቁላል፣ ትሪ፣ ዶሮ",
+        "መድኃኒት ቤት" to "ኪኒን፣ ሳጥን",
+        "መጋዘን" to "ካርቶን፣ ጆንያ",
+        "እርሻ" to "ችግኝ፣ ምርት",
+        "ሌላ" to "ማንኛውም ነገር",
+    ),
+    changeAnytime = "በማንኛውም ጊዜ መቀየር ይችላሉ። መለያ አያስፈልግም።",
+    startCounting = "መቁጠር ይጀምሩ",
+    countsLeft = { "$it ቆጠራ ቀርቷል" },
+    sharp = "ጥርት ያለ",
+    closeEnough = "በቂ ቅርበት",
+    shootStraight = "ጫፎቹን ቀጥታ ያንሱ",
+    aiAuto = "AI ራስ-ሰር",
+    manualFree = "በእጅ · ነጻ",
+    tapOnce = "አንድ ጊዜ ይንኩ። AI ምን እንደሚቆጠር ይወስናል።",
+    counting = "በመቁጠር ላይ…",
+    stepCheck = "ፎቶው ተፈትሿል",
+    stepWhat = "የተገኘው፦ የፌሮ ጫፎች",
+    stepCount = "እያንዳንዱን በመቁጠር ላይ",
+    stepMerge = "እንደገና በማረጋገጥ ላይ",
+    countingNote = "ኔትወርክ የለም? ፎቶው በታሪክ ውስጥ ይቆያል፤ ኔትወርክ ሲመለስ ይቆጠራል።",
+    cancel = "ሰርዝ",
+    aiFound = "AI ያገኘው፦ የፌሮ ጫፎች",
+    rebarEnds = "የፌሮ ጫፎች",
+    highConfidence = "ከፍተኛ እርግጠኝነት",
+    marksToCheck = { "$it ምልክቶችን በፍጥነት ይመልከቱ" },
+    check = "ይፈትሹ",
+    wrongThing = "የተሳሳተ ነገር ነው? እንደገና ለመቁጠር ይንኩ",
+    bundles = "ጥቅሎች · 1",
+    fixMarks = "አስተካክል",
+    saveCount = "ቆጠራውን አስቀምጥ",
+    countedIn = "በ3.2 ሰከንድ ተቆጥሯል · ፎቶው ከአገልጋዩ ተሰርዟል",
+    fixTitle = "ምልክቶችን ያስተካክሉ",
+    fixHint = "ለማስወገድ ምልክቱን ይንኩ። ለመጨመር ባዶ ቦታ ይንኩ።",
+    undo = "መልስ",
+    done = "ጨርሻለሁ",
+    removed = { "$it ተወግዷል" },
+    tooBlurry = "በደንብ ለመቁጠር በጣም ደብዛዛ ነው",
+    tooBlurryBody = "ፎቶው ሲነሳ ስልኩ ተንቀሳቅሷል። ስለዚህ የእያንዳንዱ ዕቃ ጠርዝ በግልጽ አይታይም።",
+    forSharp = "ጥርት ያለ ፎቶ ለማንሳት",
+    tip1 = "ስልኩን በሁለት እጅ ይያዙ",
+    tip2 = "ለማተኮር ዕቃዎቹን በስክሪኑ ላይ ይንኩ",
+    tip3 = "አረንጓዴው «ጥርት ያለ» ምልክት እስኪታይ ይጠብቁ",
+    noCredit = "ምንም ቆጠራ አልተቀነሰም",
+    retake = "እንደገና ያንሱ",
+    manualTitle = "በእጅ መቁጠር",
+    manualHint = "እያንዳንዱን ዕቃ ይንኩ። ነጻ ነው፤ ያለ ኢንተርኔት ይሰራል።",
+    clear = "አጽዳ",
+    save = "አስቀምጥ",
+    history = "ታሪክ",
+    today = "ዛሬ",
+    yesterday = "ትናንት",
+    waiting = "ኔትወርክ በመጠበቅ ላይ",
+    emptyHistory = "ያስቀመጧቸው ቆጠራዎች እዚህ ይታያሉ።",
+    credits = "ቆጠራዎች",
+    creditsLeft = "ቆጠራ ቀርቷል",
+    packs = listOf("20 ቆጠራ", "100 ቆጠራ", "500 ቆጠራ"),
+    payWith = "የመክፈያ መንገድ",
+    buy = "ይግዙ",
+    creditsNote = "1 ፎቶ = 1 ቆጠራ። ደብዛዛ ፎቶዎች ነጻ ናቸው። በእጅ መቁጠር ሁልጊዜ ነጻ ነው።",
+    tabCount = "ቁጠር",
+    tabHistory = "ታሪክ",
+    tabCredits = "ቆጠራዎች",
+    back = "ተመለስ",
+    saved = "ተቀምጧል",
+    time = { h, m -> ethTime(h, m) },
+)
+
+val LocalStrings = staticCompositionLocalOf { En }
+
+object Str {
+    val s: S
+        @Composable get() = LocalStrings.current
+}
