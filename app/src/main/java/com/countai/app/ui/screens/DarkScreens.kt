@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.countai.app.data.Demo
+import com.countai.app.data.Templates
 import com.countai.app.i18n.Str
 import com.countai.app.ui.BundleView
 import com.countai.app.ui.Pill
@@ -88,7 +89,7 @@ private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CameraScreen(onShoot: () -> Unit, onBlurry: () -> Unit, onManual: () -> Unit, onHistory: () -> Unit, onCredits: () -> Unit) {
+fun CameraScreen(onShoot: () -> Unit, onBlurry: () -> Unit, onManual: () -> Unit, onHistory: () -> Unit, onCredits: () -> Unit, onTemplates: () -> Unit) {
     val c = CountTheme.c
     val s = Str.s
     DarkFrame {
@@ -98,7 +99,9 @@ fun CameraScreen(onShoot: () -> Unit, onBlurry: () -> Unit, onManual: () -> Unit
                     Pill(s.countsLeft(Demo.credits.intValue), dot = c.primary)
                 }
                 Spacer(Modifier.width(Space.s))
-                Pill(s.jobs[0].first)
+                Box(Modifier.clickable(role = Role.Button, onClick = onTemplates)) {
+                    Pill("${Templates.selected.name(s.lang)} ▾")
+                }
                 Spacer(Modifier.weight(1f))
                 RoundIcon(Icons.Filled.List, s.history, onHistory)
             }
@@ -165,7 +168,7 @@ fun CountingScreen(onDone: () -> Unit, onCancel: () -> Unit) {
                 Spacer(Modifier.height(Space.m))
                 LinearProgressIndicator(progress = { step / 4f }, modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.divider)
                 Spacer(Modifier.height(Space.l))
-                listOf(s.stepCheck, s.stepWhat, s.stepCount, s.stepMerge).forEachIndexed { i, label ->
+                listOf(s.stepCheck, s.stepWhat(Templates.countedInline(s.lang)), s.stepCount, s.stepMerge).forEachIndexed { i, label ->
                     Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(20.dp).clip(CircleShape).background(if (i < step) c.success else c.divider),
@@ -193,14 +196,14 @@ fun ResultScreen(onBack: () -> Unit, onFix: () -> Unit, onRecount: () -> Unit, o
             Row(Modifier.fillMaxWidth().padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
                 RoundIcon(Icons.AutoMirrored.Filled.ArrowBack, s.back, onBack)
                 Spacer(Modifier.width(Space.s))
-                Pill(s.aiFound, dot = c.primary)
+                Pill(s.aiFound(Templates.countedInline(s.lang)), dot = c.primary)
                 Spacer(Modifier.weight(1f))
                 RoundIcon(Icons.Filled.Share, "Share result") {}
             }
             BundleView(
                 Modifier.fillMaxWidth().weight(1f), showMarks = true,
                 removed = Demo.removed.toSet(), extra = Demo.added.toList(),
-                description = "${Demo.total} ${s.rebarEnds} marked on the photo",
+                description = "${Demo.total} ${Templates.countedInline(s.lang)} marked on the photo",
             )
             Column(
                 Modifier.fillMaxWidth().background(c.surface).verticalScroll(rememberScrollState()).padding(Space.l),
@@ -209,7 +212,7 @@ fun ResultScreen(onBack: () -> Unit, onFix: () -> Unit, onRecount: () -> Unit, o
                     Text(Demo.total.toString(), style = txt(56, FontWeight.Bold), modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.width(Space.s))
                     Column(Modifier.padding(bottom = 10.dp)) {
-                        Text(s.rebarEnds, style = txt(16, color = c.textSecondary))
+                        Text(Templates.countedInline(s.lang), style = txt(16, color = c.textSecondary))
                         Text("● ${s.highConfidence}", style = txt(13, FontWeight.SemiBold, c.success))
                     }
                 }
@@ -233,7 +236,7 @@ fun ResultScreen(onBack: () -> Unit, onFix: () -> Unit, onRecount: () -> Unit, o
                     Text(s.wrongThing, style = txt(14, color = c.textSecondary))
                 }
                 Row(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    Pill("${s.rebarEnds} · ${Demo.total}", bg = c.surfaceRaised, fg = c.text)
+                    Pill("${Templates.countedName(s.lang)} · ${Demo.total}", bg = c.surfaceRaised, fg = c.text)
                     Pill(s.bundles, bg = c.surfaceRaised, fg = c.textSecondary)
                 }
                 Spacer(Modifier.height(Space.l))

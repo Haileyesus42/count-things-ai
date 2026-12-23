@@ -31,6 +31,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import androidx.compose.runtime.remember
+import com.countai.app.data.Templates
+import com.countai.app.ui.screens.TemplatesScreen
 import com.countai.app.data.Demo
 import com.countai.app.i18n.Am
 import com.countai.app.i18n.En
@@ -53,17 +58,18 @@ import com.countai.app.ui.theme.Radius
 import com.countai.app.ui.theme.Space
 import com.countai.app.ui.txt
 
-/** The nine product screens from the design canvas, plus the debug index. */
+/** The product screens, plus the debug index. */
 enum class Screen(val route: String, val title: String, val dark: Boolean) {
-    WELCOME("welcome", "1 · Welcome and job profile", false),
-    CAMERA("camera", "2 · Camera", true),
-    COUNTING("counting", "3 · Counting", true),
-    RESULT("result", "4 · Result", true),
-    FIX("fix", "5 · Fix marks", true),
-    BLURRY("blurry", "6 · Too blurry", true),
-    MANUAL("manual", "7 · Manual counter", true),
-    HISTORY("history", "8 · History", false),
-    CREDITS("credits", "9 · Credits", false),
+    WELCOME("welcome", "1 · Welcome and job category", false),
+    TEMPLATES("templates", "2 · Templates for the category", false),
+    CAMERA("camera", "3 · Camera", true),
+    COUNTING("counting", "4 · Counting", true),
+    RESULT("result", "5 · Result", true),
+    FIX("fix", "6 · Fix marks", true),
+    BLURRY("blurry", "7 · Too blurry", true),
+    MANUAL("manual", "8 · Manual counter", true),
+    HISTORY("history", "9 · History", false),
+    CREDITS("credits", "10 · Credits", false),
 }
 
 const val DEBUG_ROUTE = "debug"
@@ -77,10 +83,25 @@ fun AppNav(lang: Lang, onLang: (Lang) -> Unit) {
                 CountAITheme(dark = false) { DebugIndex(nav, lang, onLang) }
             }
             Screen.entries.forEach { screen ->
+                // Templates takes an optional category: countai://screen/templates?cat=2
+                val pattern = if (screen == Screen.TEMPLATES) "${screen.route}?cat={cat}" else screen.route
                 composable(
-                    screen.route,
-                    deepLinks = listOf(navDeepLink { uriPattern = "countai://screen/${screen.route}" }),
-                ) {
+                    pattern,
+                    arguments = if (screen == Screen.TEMPLATES) {
+                        listOf(navArgument("cat") { type = NavType.IntType; defaultValue = -1 })
+                    } else {
+                        emptyList()
+                    },
+                    deepLinks = listOf(navDeepLink { uriPattern = "countai://screen/$pattern" }),
+                ) { entry ->
+                    val cat = entry.arguments?.getInt("cat") ?: -1
+                    remember(cat) {
+                        if (cat in Templates.byCategory.indices && cat != Templates.category.intValue) {
+                            Templates.category.intValue = cat
+                            Templates.template.intValue = 0
+                        }
+                        cat
+                    }
                     CountAITheme(dark = screen.dark) { Route(screen, nav, onLang) }
                 }
             }
@@ -101,13 +122,24 @@ private fun NavHostController.tab(t: Tab) {
 private fun Route(screen: Screen, nav: NavHostController, onLang: (Lang) -> Unit) {
     val back: () -> Unit = { if (!nav.popBackStack()) nav.navigate(Screen.CAMERA.route) }
     when (screen) {
-        Screen.WELCOME -> WelcomeScreen(onLang = onLang, onStart = { nav.navigate(Screen.CAMERA.route) })
+        Screen.WELCOME -> WelcomeScreen(onLang = onLang, onCategory = { i ->
+            if (i != Templates.category.intValue) {
+                Templates.category.intValue = i
+                Templates.template.intValue = 0
+            }
+            nav.navigate(Screen.TEMPLATES.route)
+        })
+        Screen.TEMPLATES -> TemplatesScreen(onBack = back, onPick = { i ->
+            Templates.template.intValue = i
+            nav.navigate(Screen.CAMERA.route) { launchSingleTop = true }
+        })
         Screen.CAMERA -> CameraScreen(
             onShoot = { nav.navigate(Screen.COUNTING.route) },
             onBlurry = { nav.navigate(Screen.BLURRY.route) },
             onManual = { nav.navigate(Screen.MANUAL.route) },
             onHistory = { nav.tab(Tab.HISTORY) },
             onCredits = { nav.tab(Tab.CREDITS) },
+            onTemplates = { nav.navigate(Screen.TEMPLATES.route) },
         )
         Screen.COUNTING -> CountingScreen(
             onDone = { nav.navigate(Screen.RESULT.route) { popUpTo(Screen.COUNTING.route) { inclusive = true } } },
@@ -118,7 +150,7 @@ private fun Route(screen: Screen, nav: NavHostController, onLang: (Lang) -> Unit
             onFix = { nav.navigate(Screen.FIX.route) },
             onRecount = { nav.navigate(Screen.COUNTING.route) { popUpTo(Screen.RESULT.route) { inclusive = true } } },
             onSave = {
-                Demo.history.add(0, Demo.Saved("Rebar ends", "የፌሮ ጫፎች", Demo.total, 9, 20, 0))
+                Demo.history.add(0, Demo.Saved(Templates.countedName(Lang.EN), Templates.countedName(Lang.AM), Demo.total, 9, 20, 0))
                 if (Demo.credits.intValue > 0) Demo.credits.intValue -= 1
                 nav.tab(Tab.HISTORY)
             },
@@ -139,7 +171,7 @@ private fun DebugIndex(nav: NavHostController, lang: Lang, onLang: (Lang) -> Uni
             .verticalScroll(rememberScrollState()).padding(Space.l),
     ) {
         Text("CountAI debug", style = txt(24, FontWeight.Bold))
-        Text("${Screen.entries.size} of 9 screens registered · demo data, no camera or network", style = txt(13, color = c.textSecondary))
+        Text("${Screen.entries.size} screens registered · demo data, no camera or network", style = txt(13, color = c.textSecondary))
         Spacer(Modifier.height(Space.l))
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             Chip("English", lang == Lang.EN) { onLang(Lang.EN) }

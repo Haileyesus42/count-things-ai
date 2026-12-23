@@ -11,17 +11,31 @@ This repository holds the **debug build**: all 9 screens from the design, in Eng
 
 | # | Route | Screen |
 |---|---|---|
-| 1 | `welcome` | Welcome and job profile |
-| 2 | `camera` | Camera (long-press the shutter to simulate a blurry photo) |
-| 3 | `counting` | Counting progress (moves on to Result after about 3 s) |
-| 4 | `result` | Result with marks, total and second-guess chip |
-| 5 | `fix` | Fix marks (tap a mark to remove it, tap empty space to add one, undo) |
-| 6 | `blurry` | Too blurry to count |
-| 7 | `manual` | Manual tap counter (free, offline) |
-| 8 | `history` | Saved counts, with Ethiopian local time in Amharic |
-| 9 | `credits` | Credit packs, Telebirr and Chapa (local only, no payment) |
+| 1 | `welcome` | Language and job category. Tapping a category opens its templates |
+| 2 | `templates` | Grid of templates for the chosen category, with Auto (AI decides) first |
+| 3 | `camera` | Camera. The pill at the top shows the template; tap it to change. Long-press the shutter to simulate a blurry photo |
+| 4 | `counting` | Counting progress (moves on to Result after about 3 s) |
+| 5 | `result` | Result with marks, total and second-guess chip |
+| 6 | `fix` | Fix marks (tap a mark to remove it, tap empty space to add one, undo) |
+| 7 | `blurry` | Too blurry to count |
+| 8 | `manual` | Manual tap counter (free, offline) |
+| 9 | `history` | Saved counts, with Ethiopian local time in Amharic |
+| 10 | `credits` | Credit packs, Telebirr and Chapa (local only, no payment) |
 
-The app opens on a debug list of all 9 screens, with an English/አማርኛ switch.
+The app opens on a debug list of all screens, with an English/አማርኛ switch.
+
+### Category templates
+
+| Category | Templates (after Auto) |
+|---|---|
+| Construction | Rebar ends, pipes, concrete blocks, bricks, corrugated sheets, poles and timber, cement sacks |
+| Poultry and eggs | Eggs, egg trays, chickens, chicks, feed sacks |
+| Pharmacy | Tablets, capsules, blister packs, medicine boxes, bottles and vials |
+| Warehouse | Cartons, sacks, pallets, crates, bottles, cans |
+| Farm | Seedlings, fruit, sheep and goats, cattle, coffee sacks |
+| Other | People, bottles, chairs, tyres, logs |
+
+Templates live in `data/Templates.kt`. To add one, add a line to its category's list, with English and Amharic names and a pictogram shape. Open a category's grid directly with `countai://screen/templates?cat=<0-5>`, in the order of the table above.
 
 ## Build
 
@@ -43,7 +57,7 @@ adb shell am start -a android.intent.action.VIEW -d countai://screen/result
 To screenshot every screen into `~/countai-shots`:
 
 ```bash
-mkdir -p ~/countai-shots && for s in welcome camera counting result fix blurry manual history credits; do adb shell am start -a android.intent.action.VIEW -d countai://screen/$s >/dev/null; sleep 2; adb exec-out screencap -p > ~/countai-shots/$s.png; done
+mkdir -p ~/countai-shots && for s in welcome templates camera counting result fix blurry manual history credits; do adb shell am start -a android.intent.action.VIEW -d countai://screen/$s >/dev/null; sleep 2; adb exec-out screencap -p > ~/countai-shots/$s.png; done
 ```
 
 ## Screenshot tests

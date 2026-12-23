@@ -42,6 +42,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.countai.app.data.Demo
+import com.countai.app.data.Shape
+import com.countai.app.data.Templates
+import com.countai.app.ui.TemplateIcon
 import com.countai.app.i18n.Lang
 import com.countai.app.i18n.Str
 import com.countai.app.ui.BottomTabs
@@ -55,10 +58,10 @@ import com.countai.app.ui.theme.Space
 import com.countai.app.ui.txt
 
 @Composable
-fun WelcomeScreen(onLang: (Lang) -> Unit, onStart: () -> Unit) {
+fun WelcomeScreen(onLang: (Lang) -> Unit, onCategory: (Int) -> Unit) {
     val c = CountTheme.c
     val s = Str.s
-    var job by rememberSaveable { mutableIntStateOf(0) }
+    val job = Templates.category.intValue
     Column(
         Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = Space.xl),
@@ -86,11 +89,14 @@ fun WelcomeScreen(onLang: (Lang) -> Unit, onStart: () -> Unit) {
                         Modifier.weight(1f).heightIn(min = 76.dp).clip(RoundedCornerShape(Radius.medium))
                             .border(if (sel) 2.dp else 1.dp, if (sel) c.text else c.divider, RoundedCornerShape(Radius.medium))
                             .background(if (sel) c.surfaceRaised else c.surface)
-                            .clickable(role = Role.RadioButton) { job = i }
+                            .clickable(role = Role.Button) { onCategory(i) }
                             .semantics { selected = sel }
                             .padding(Space.m),
                     ) {
-                        Text(name, style = txt(15, FontWeight.SemiBold))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(name, style = txt(15, FontWeight.SemiBold), modifier = Modifier.weight(1f))
+                            Text("›", style = txt(20, FontWeight.SemiBold, c.textSecondary))
+                        }
                         Text(sub, style = txt(13, color = c.textSecondary))
                     }
                 }
@@ -99,8 +105,6 @@ fun WelcomeScreen(onLang: (Lang) -> Unit, onStart: () -> Unit) {
         Spacer(Modifier.height(Space.s))
         Text(s.changeAnytime, style = txt(13, color = c.textSecondary))
         Spacer(Modifier.height(Space.xl))
-        PrimaryButton(s.startCounting, onClick = onStart)
-        Spacer(Modifier.height(Space.l))
     }
 }
 
@@ -208,5 +212,47 @@ fun CreditsScreen(onTab: (Tab) -> Unit) {
             Spacer(Modifier.height(Space.l))
         }
         BottomTabs(Tab.CREDITS, onTab)
+    }
+}
+
+@Composable
+fun TemplatesScreen(onBack: () -> Unit, onPick: (Int) -> Unit) {
+    val c = CountTheme.c
+    val s = Str.s
+    val cat = Templates.category.intValue.coerceIn(0, Templates.byCategory.lastIndex)
+    val list = Templates.byCategory[cat]
+    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding()) {
+        TopBar(s.jobs[cat].first, onBack = onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.l)) {
+            Text(s.templatesTitle, style = txt(24, FontWeight.Bold), modifier = Modifier.semantics { heading() })
+            Spacer(Modifier.height(Space.xs))
+            Text(s.templatesHint, style = txt(15, color = c.textSecondary))
+            Spacer(Modifier.height(Space.l))
+            list.withIndex().chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.padding(bottom = Space.s)) {
+                    pair.forEach { (i, t) ->
+                        val isAuto = t.shape == Shape.AUTO
+                        val sel = i == Templates.template.intValue
+                        Column(
+                            Modifier.weight(1f).heightIn(min = 120.dp).clip(RoundedCornerShape(Radius.medium))
+                                .border(if (sel) 2.dp else 1.dp, if (sel) c.text else c.divider, RoundedCornerShape(Radius.medium))
+                                .background(if (isAuto) c.surfaceRaised else c.surface)
+                                .clickable(role = Role.Button) { onPick(i) }
+                                .semantics { selected = sel }
+                                .padding(Space.m),
+                        ) {
+                            TemplateIcon(t.shape, c.text, c.primary, Modifier.size(48.dp))
+                            Spacer(Modifier.height(Space.s))
+                            Text(t.name(s.lang), style = txt(15, FontWeight.SemiBold))
+                            if (isAuto) Text(s.autoSub, style = txt(13, color = c.textSecondary))
+                        }
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+            Spacer(Modifier.height(Space.s))
+            Text(s.templatesNote, style = txt(13, color = c.textSecondary))
+            Spacer(Modifier.height(Space.l))
+        }
     }
 }

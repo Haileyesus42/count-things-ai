@@ -16,12 +16,14 @@ import com.countai.app.ui.screens.HistoryScreen
 import com.countai.app.ui.screens.ManualScreen
 import com.countai.app.ui.screens.PoorPhotoScreen
 import com.countai.app.ui.screens.ResultScreen
+import com.countai.app.ui.screens.TemplatesScreen
 import com.countai.app.ui.screens.WelcomeScreen
+import com.countai.app.data.Templates
 import com.countai.app.ui.theme.CountAITheme
 import org.junit.Rule
 import org.junit.Test
 
-/** Renders every screen in English and Amharic: proves all 9 exist and draw without crashing. */
+/** Renders every screen in English and Amharic: proves each exists and draws without crashing. */
 class ScreensTest {
     @get:Rule
     val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5)
@@ -29,7 +31,8 @@ class ScreensTest {
     private fun body(s: Screen): @Composable () -> Unit = {
         when (s) {
             Screen.WELCOME -> WelcomeScreen({}, {})
-            Screen.CAMERA -> CameraScreen({}, {}, {}, {}, {})
+            Screen.TEMPLATES -> TemplatesScreen({}, {})
+            Screen.CAMERA -> CameraScreen({}, {}, {}, {}, {}, {})
             Screen.COUNTING -> CountingScreen({}, {})
             Screen.RESULT -> ResultScreen({}, {}, {}, {})
             Screen.FIX -> FixScreen {}
@@ -51,6 +54,17 @@ class ScreensTest {
     fun allScreensAmharic() = Screen.entries.forEach { s ->
         paparazzi.snapshot("am_${s.route}") {
             CompositionLocalProvider(LocalStrings provides Am) { CountAITheme(s.dark) { body(s)() } }
+        }
+    }
+
+    @Test
+    fun templateGridForEveryCategory() = Templates.byCategory.indices.forEach { cat ->
+        Templates.category.intValue = cat
+        Templates.template.intValue = 0
+        listOf("en" to En, "am" to Am).forEach { (code, strings) ->
+            paparazzi.snapshot("templates_${code}_cat$cat") {
+                CompositionLocalProvider(LocalStrings provides strings) { CountAITheme(false) { TemplatesScreen({}, {}) } }
+            }
         }
     }
 }
