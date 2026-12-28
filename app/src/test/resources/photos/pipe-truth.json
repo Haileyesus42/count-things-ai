@@ -1,0 +1,17 @@
+{
+ "pipe-low.png": {
+  "pipes": 9,
+  "source_file": "pvc-electrical-conduit-pipes-500x500_jpg.rf.131c09dec4dc56c5e4e45570093b751e.jpg",
+  "checked": "every pipe end has one box, checked by eye"
+ },
+ "pipe-mid.png": {
+  "pipes": 40,
+  "source_file": "pvc-pipe-water-systems-construction-pipes-stacked-site-177929702_jpg.rf.005e2173bd3a97501af0253726f58ecb.jpg",
+  "checked": "every pipe end has one box, checked by eye"
+ },
+ "pipe-high.png": {
+  "pipes": 200,
+  "source_file": "Counting-Input-2020-09-01-051924_jpg.rf.0d852360bdf4e446325be3549bd1b44a.jpg",
+  "checked": "every pipe end has one box, checked by eye"
+ }
+}
