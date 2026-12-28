@@ -47,6 +47,10 @@ object CountSession {
     val total: Int get() = dets.size - removed.size + added.size
     fun unsure(i: Int): Boolean = spec?.let { dets[i].score < it.unsureBelow } ?: false
     val unsureCount: Int get() = dets.indices.count { unsure(it) && it !in removed }
+    /** The model returned (almost) as many as it can for one photo, so there may be more than it marked. */
+    val atLimit: Boolean get() = spec?.let { raw >= it.limit - 5 } ?: false
+    /** Boxes before duplicate removal: what tells whether the model ran out of room. */
+    var raw by mutableIntStateOf(0)
 
     private var job: Job? = null
     /** Lives as long as the app, so counting carries on while the screen changes. */
@@ -70,6 +74,7 @@ object CountSession {
         step = 0
         error = null
         dets.clear()
+        raw = 0
         resetCorrections()
         photo = null
         counted = null
@@ -92,6 +97,7 @@ object CountSession {
                     return@launch
                 }
                 dets.addAll(result.dets)
+                raw = result.raw
                 status = if (result.dets.isEmpty()) Status.NOTHING_FOUND else Status.DONE
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -102,18 +108,18 @@ object CountSession {
         }
     }
 
-    class Result(val template: Template, val spec: ModelSpec, val dets: List<Det>)
+    class Result(val template: Template, val spec: ModelSpec, val dets: List<Det>, val raw: Int = dets.size)
 
     /**
-     * Counts pixels with the chosen template's model. Auto tries every template in the category that has a model
-     * (or every template with a model, if the category has none) and keeps the one that found the most.
+     * Counts pixels with the chosen template's model. Auto tries every template in the chosen job that has a model
+     * and keeps the one that found the most.
      * Returns null when the chosen template has no model yet. Also used by tests, with a file-backed [read].
      */
     fun count(px: IntArray, w: Int, h: Int, read: (String) -> ByteArray): Result? {
         val chosen = Templates.selected
         val candidates: List<Template> = if (chosen == Templates.auto) {
-            val inCategory = Templates.byCategory[Templates.category.intValue].filter { Models.forTemplate(it.key) != null }
-            inCategory.ifEmpty { Templates.byCategory.flatten().filter { Models.forTemplate(it.key) != null }.distinctBy { it.key } }
+            // Only templates of the chosen job: Auto never counts things from another job.
+            Templates.byCategory[Templates.category.intValue].filter { Models.forTemplate(it.key) != null }
         } else {
             listOf(chosen).filter { Models.forTemplate(it.key) != null }
         }
@@ -124,13 +130,14 @@ object CountSession {
         val t0 = System.nanoTime()
         // One pass per model over all classes, then each template takes its own classes.
         val perModel = candidates.map { Models.forTemplate(it.key)!!.first }.distinct()
-            .associateWith { s -> counter.count(px, w, h, s, null) }
+            .associateWith { s -> counter.count(px, w, h, s, null) to counter.lastRaw }
         val best = candidates.map { t ->
             val (s, classes) = Models.forTemplate(t.key)!!
-            Result(t, s, perModel.getValue(s).filter { classes == null || it.cls in classes })
+            val (found, raw) = perModel.getValue(s)
+            Result(t, s, found.filter { classes == null || it.cls in classes }, raw)
         }.maxBy { it.dets.size }.let { r ->
             // Auto that found nothing must not claim it was looking for one particular thing.
-            if (r.dets.isEmpty() && chosen == Templates.auto) Result(Templates.auto, r.spec, r.dets) else r
+            if (r.dets.isEmpty() && chosen == Templates.auto) Result(Templates.auto, r.spec, r.dets, r.raw) else r
         }
         millis = (System.nanoTime() - t0) / 1_000_000
         counted = best.template
@@ -164,7 +171,7 @@ object CountSession {
         if (result == null) {
             counted = Templates.selected; spec = null; status = Status.NO_MODEL
         } else {
-            counted = result.template; spec = result.spec; dets.addAll(result.dets)
+            counted = result.template; spec = result.spec; dets.addAll(result.dets); raw = result.raw
             status = if (result.dets.isEmpty()) Status.NOTHING_FOUND else Status.DONE
         }
     }

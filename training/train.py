@@ -31,6 +31,24 @@ rf = Roboflow(api_key=ROBOFLOW_API_KEY)
 ds = rf.workspace(ROBOFLOW_WORKSPACE).project(ROBOFLOW_PROJECT).version(ROBOFLOW_VERSION).download(
     "coco", location="/kaggle/working/data", overwrite=True)
 data_dir = ds.location
+
+# Some Roboflow exports label the same item 2-4 times (rebar-bixqx v6: half its boxes are exact copies).
+# Training on that teaches the model to box one item twice, so keep one box per distinct position.
+for split in ("train", "valid", "test"):
+    p = os.path.join(data_dir, split, "_annotations.coco.json")
+    if not os.path.exists(p):
+        continue
+    a = json.load(open(p))
+    seen, keep = set(), []
+    for x in a["annotations"]:
+        key = (x["image_id"], tuple(round(v, 1) for v in x["bbox"]))
+        if key not in seen:
+            seen.add(key)
+            keep.append(x)
+    if len(keep) != len(a["annotations"]):
+        log(f"{split}: removed {len(a['annotations']) - len(keep)} duplicate boxes, kept {len(keep)}")
+        a["annotations"] = keep
+        json.dump(a, open(p, "w"))
 for split in ("train", "valid", "test"):
     p = os.path.join(data_dir, split, "_annotations.coco.json")
     if os.path.exists(p):

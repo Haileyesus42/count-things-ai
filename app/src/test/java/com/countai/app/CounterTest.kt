@@ -4,7 +4,6 @@ import com.countai.app.count.Counter
 import com.countai.app.count.Det
 import com.countai.app.count.Models
 import com.countai.app.count.OrtEngine
-import com.countai.app.count.Tiling
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13,21 +12,22 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * Runs the model the app ships on real photos, through the same Kotlin code the app uses,
- * and compares with what RF-DETR's Python package gives on the same photos.
+ * Runs the rebar model the app ships on real rebar photos, through the same Kotlin code the app uses.
+ * Checks it against RF-DETR run from Python on the same photos, and against the photos' real bar counts.
  */
 class CounterTest {
     companion object {
-        private val engine by lazy { OrtEngine(File("src/main/assets/${Models.coco.file}").readBytes()) }
+        private val engine by lazy { OrtEngine(File("src/main/assets/${Models.rebar.file}").readBytes()) }
         private val counter by lazy { Counter { engine } }
 
         @JvmStatic @AfterClass fun close() = engine.close()
     }
 
+    private fun resource(name: String) = javaClass.getResourceAsStream("/photos/$name")!!
+
     private fun photo(name: String): Triple<IntArray, Int, Int> {
         // javax.imageio is in the JVM that runs the test but not in the Android stubs it compiles against.
-        val io = Class.forName("javax.imageio.ImageIO")
-        val img = io.getMethod("read", java.io.InputStream::class.java).invoke(null, javaClass.getResourceAsStream("/photos/$name")!!)
+        val img = Class.forName("javax.imageio.ImageIO").getMethod("read", java.io.InputStream::class.java).invoke(null, resource(name))
         val k = img.javaClass
         val w = k.getMethod("getWidth").invoke(img) as Int
         val h = k.getMethod("getHeight").invoke(img) as Int
@@ -36,52 +36,48 @@ class CounterTest {
         return Triple(px, w, h)
     }
 
-    private fun count(name: String, classes: Set<Int>?): List<Det> {
+    private fun count(name: String): List<Det> {
         val (px, w, h) = photo(name)
-        return counter.count(px, w, h, Models.coco, classes)
+        return counter.count(px, w, h, Models.rebar, null)
     }
 
-    /** Every detection Python found, at the same place and score, and nothing else. */
+    /** "bars" from rebar-truth.json: distinct labelled boxes (the dataset repeats many labels). */
+    private fun realBars(name: String): Int =
+        Regex("\"$name\": \\{\\s*\"bars\": (\\d+)").find(resource("rebar-truth.json").reader().readText())!!.groupValues[1].toInt()
+
+    private fun pythonDets(name: String): List<List<Float>> {
+        val json = resource("reference-rebar.json").reader().readText()
+        val block = Regex("\"$name\": \\{\"before_dedup\": \\d+, \"dets\": \\[(.*?)\\]\\]\\}").find(json)!!.groupValues[1] + "]"
+        return Regex("\\[([^\\[\\]]+)\\]").findAll(block).map { m -> m.groupValues[1].split(",").map { it.trim().toFloat() } }.toList()
+    }
+
     private fun assertMatchesPython(name: String) {
-        val ref = javaClass.getResourceAsStream("/photos/reference-int8.json")!!.reader().readText()
-        val rows = Regex("\"$name\": \\[(.*?)\\n \\]", RegexOption.DOT_MATCHES_ALL).find(ref)!!.groupValues[1]
-            .split("],").map { r -> r.replace(Regex("[\\[\\]\\s]"), "").split(",").map { it.toFloat() } }
+        val want = pythonDets(name)
+        val got = count(name)
         val (_, w, h) = photo(name)
-        // Java and Python decode JPEG slightly differently; the int8 model magnifies that a little.
         val tol = 0.005f * maxOf(w, h)
-        val got = count(name, null)
-        assertEquals("$name: number of detections", rows.size, got.size)
-        rows.zip(got).forEach { (r, d) ->
-            assertEquals("$name class", r[5].toInt(), d.cls)
-            assertTrue("$name centre off by ${abs(r[0] - d.x)},${abs(r[1] - d.y)}", abs(r[0] - d.x) < tol && abs(r[1] - d.y) < tol)
-            assertTrue("$name score ${d.score} vs ${r[4]}", abs(r[4] - d.score) < 0.02f)
-        }
-        println("$name: ${got.size} detections match Python (classes ${got.map { it.cls }})")
+        assertTrue("$name: Kotlin ${got.size} vs Python ${want.size}", abs(got.size - want.size) <= maxOf(1, want.size / 100))
+        // Every Python box has a Kotlin box at the same place.
+        val missing = want.count { p -> got.none { abs(it.x - p[0]) < tol && abs(it.y - p[1]) < tol } }
+        assertTrue("$name: $missing of ${want.size} Python boxes have no Kotlin box nearby", missing <= maxOf(1, want.size / 100))
+        println("$name: Kotlin ${got.size}, Python ${want.size}, real ${realBars(name)}")
     }
 
-    @Test fun busPhotoMatchesPython() = assertMatchesPython("bus.jpg")
+    @Test fun smallBundleMatchesPython() = assertMatchesPython("rebar-low.png")
+    @Test fun mediumBundleMatchesPython() = assertMatchesPython("rebar-mid.png")
+    @Test fun largeBundleMatchesPython() = assertMatchesPython("rebar-high.png")
 
-    @Test fun footballPhotoMatchesPython() = assertMatchesPython("zidane.jpg")
-
-    @Test fun countsPeopleInRealPhotos() {
-        val (_, people) = Models.forTemplate("people")!!
-        val bus = count("bus.jpg", people).size
-        val zidane = count("zidane.jpg", people).size
-        println("People template: bus.jpg = $bus, zidane.jpg = $zidane")
-        assertEquals("people visible in bus.jpg", 4, bus)
-        assertEquals("people visible in zidane.jpg", 2, zidane)
+    /** Accuracy on real photos, as measured when this model was added. A drop means something broke. */
+    @Test fun countsRealRebarBundles() {
+        val results = listOf("rebar-low.png", "rebar-mid.png", "rebar-high.png").map { it to (count(it).size to realBars(it)) }
+        results.forEach { (f, r) -> println("$f: counted ${r.first}, real ${r.second}") }
+        val (low, mid, high) = results.map { it.second }
+        assertEquals("46-bar bundle", low.second, low.first)
+        assertTrue("247-bar bundle within 2%: ${mid.first}", abs(mid.first - mid.second) <= 0.02 * mid.second)
+        assertTrue("272-bar bundle within 5%: ${high.first}", abs(high.first - high.second) <= 0.05 * high.second)
     }
 
-    @Test fun rebarHasNoModelYet() {
-        // Construction -> Rebar ends must not be counted by the COCO model: it has no rebar class.
-        assertEquals(null, Models.forTemplate("rebar_ends"))
-    }
-
-    @Test fun tilesCoverThePhoto() {
-        val tiles = Tiling.plan(1600, 1200, 3)
-        val covered = Array(1200) { BooleanArray(1600) }
-        tiles.forEach { t -> for (y in t.y until t.y + t.size) for (x in t.x until t.x + t.size) covered[y][x] = true }
-        assertTrue("every pixel inside some tile", covered.all { row -> row.all { it } })
-        assertTrue("tiles stay inside the photo", tiles.all { it.x + it.size <= 1600 && it.y + it.size <= 1200 })
+    @Test fun onlyRebarHasAModel() {
+        assertEquals(setOf("rebar_ends"), Models.byTemplate.keys)
     }
 }

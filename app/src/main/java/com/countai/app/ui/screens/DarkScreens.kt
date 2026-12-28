@@ -259,6 +259,16 @@ private fun DoneBody(label: String, onFix: () -> Unit, onPickOther: () -> Unit, 
             if (unsure == 0) Text("● ${s.allSure}", style = txt(13, FontWeight.SemiBold, c.success))
         }
     }
+    if (CountSession.atLimit) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = Space.s).clip(RoundedCornerShape(Radius.small)).background(c.surfaceRaised).padding(Space.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Warning, null, tint = c.warning, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Space.s))
+            Text(s.atLimit, style = txt(14))
+        }
+    }
     if (unsure > 0) {
         Row(
             Modifier.fillMaxWidth().padding(top = Space.s).clip(RoundedCornerShape(Radius.small)).background(c.surfaceRaised)

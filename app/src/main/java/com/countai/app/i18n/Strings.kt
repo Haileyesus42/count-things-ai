@@ -106,6 +106,7 @@ data class S(
     val cantOpen: String,
     val noPhotoYet: String,
     val items: String,
+    val atLimit: String,
 )
 
 private fun ethTime(h24: Int, m: Int): String {
@@ -214,6 +215,7 @@ val En = S(
     cantOpen = "This photo couldn't be counted",
     noPhotoYet = "Take a photo to start counting.",
     items = "items",
+    atLimit = "This photo may hold more than the 300 one photo can count. Count it in two photos, half each.",
 )
 
 val Am = S(
@@ -309,6 +311,7 @@ val Am = S(
     cantOpen = "ይህ ፎቶ ሊቆጠር አልቻለም",
     noPhotoYet = "ለመቁጠር ፎቶ ያንሱ።",
     items = "ዕቃዎች",
+    atLimit = "ይህ ፎቶ አንድ ፎቶ ሊቆጥረው ከሚችለው 300 በላይ ሊይዝ ይችላል። በሁለት ፎቶዎች፣ በግማሽ በግማሽ ይቁጠሩ።",
 )
 
 val LocalStrings = staticCompositionLocalOf { En }

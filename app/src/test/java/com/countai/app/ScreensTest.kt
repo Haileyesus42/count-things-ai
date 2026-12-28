@@ -69,47 +69,47 @@ class ScreensTest {
     }
 
     @Test
-    fun peopleCountedOnRealPhotos() {
-        choose(5, "People")
-        listOf("bus.jpg" to "bus", "zidane.jpg" to "football").forEach { (photo, tag) ->
+    fun rebarCountedOnRealPhotos() {
+        choose(0, "Rebar ends")
+        listOf("rebar-low.png" to "low", "rebar-mid.png" to "mid", "rebar-high.png" to "high").forEach { (photo, tag) ->
             countPhoto(photo)
             check(CountSession.status == CountSession.Status.DONE)
-            shot("result_people_$tag", true) { ResultScreen({}, {}, {}, {}, {}, {}) }
+            shot("result_rebar_$tag", true) { ResultScreen({}, {}, {}, {}, {}, {}) }
         }
-        countPhoto("bus.jpg")
-        shot("fix_people_bus", true) { FixScreen {} }
+        countPhoto("rebar-mid.png")
+        shot("fix_rebar_mid", true) { FixScreen {} }
         CountSession.status = CountSession.Status.RUNNING
         CountSession.step = 2
-        shot("counting_people_bus", true) { CountingScreen({}, {}) }
+        shot("counting_rebar_mid", true) { CountingScreen({}, {}) }
+        countPhoto("rebar-low.png")
+        shot("manual_rebar_low", true) { ManualScreen({}, {}) }
     }
 
     @Test
-    fun rebarHasNoModelYet() {
-        choose(0, "Rebar ends")
-        countPhoto("rebar-mid.jpg")
-        check(CountSession.status == CountSession.Status.NO_MODEL)
-        shot("result_rebar_no_model", true) { ResultScreen({}, {}, {}, {}, {}, {}) }
-        shot("manual_rebar", true) { ManualScreen({}, {}) }
-    }
-
-    @Test
-    fun autoOnRebarFindsNothingItKnows() {
-        // Auto in Construction: no construction model yet, so it tries the general model, which has no rebar class.
+    fun autoInConstructionUsesTheRebarModel() {
         choose(0, "Auto")
-        countPhoto("rebar-mid.jpg")
+        countPhoto("rebar-mid.png")
+        check(CountSession.counted?.en == "Rebar ends")
         shot("result_auto_rebar", true) { ResultScreen({}, {}, {}, {}, {}, {}) }
+    }
+
+    @Test
+    fun pipesHaveNoModelYet() {
+        choose(0, "Pipes")
+        countPhoto("rebar-low.png")
+        check(CountSession.status == CountSession.Status.NO_MODEL)
+        shot("result_pipes_no_model", true) { ResultScreen({}, {}, {}, {}, {}, {}) }
     }
 
     @Test
     fun historyAfterSavingRealCounts() {
         Demo.history.clear()
         shot("history_empty", false) { HistoryScreen({}, {}) }
-        choose(5, "People")
-        countPhoto("bus.jpg")
-        val thumb = CountSession.photo
-        Demo.history.add(0, Demo.Saved("People", "ሰዎች", CountSession.total, 14, 5, 0, thumb = thumb))
-        countPhoto("zidane.jpg")
-        Demo.history.add(0, Demo.Saved("People", "ሰዎች", CountSession.total, 14, 9, 0, thumb = CountSession.photo))
+        choose(0, "Rebar ends")
+        listOf("rebar-low.png" to (8 to 15), "rebar-mid.png" to (9 to 2)).forEach { (photo, t) ->
+            countPhoto(photo)
+            Demo.history.add(0, Demo.Saved("Rebar ends", "የፌሮ ጫፎች", CountSession.total, t.first, t.second, 0, thumb = CountSession.photo))
+        }
         shot("history_saved", false) { HistoryScreen({}, {}) }
     }
 

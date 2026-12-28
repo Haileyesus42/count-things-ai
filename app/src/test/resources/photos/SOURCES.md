@@ -1,9 +1,10 @@
 # Test photos
 
-Real photos, used to test counting against real-world input.
+Real rebar photos, used to test counting against real-world input. Nothing here is drawn or generated.
 
-- `bus.jpg`, `zidane.jpg`: Ultralytics sample images (github.com/ultralytics/assets, release v0.0.0). People-counting checks.
-- `rebar-*.jpg`: test split of the "Rebar" dataset by depo-rwawy on Roboflow Universe
-  (universe.roboflow.com/depo-rwawy/rebar-bixqx, version 6), CC BY 4.0. `rebar-truth.json` holds its labelled bar counts.
-- `reference-int8.json`: what the shipped int8 RF-DETR Nano model gives on bus.jpg and zidane.jpg when run from Python
-  with RF-DETR's own preprocessing. The Kotlin counter must match it.
+- `rebar-*.png`: lossless copies of photos from the test split of the "Rebar" dataset by depo-rwawy on Roboflow Universe
+  (universe.roboflow.com/depo-rwawy/rebar-bixqx, version 6), CC BY 4.0. PNG so that Java and Python read exactly the same pixels. None of them was used in training.
+- `rebar-truth.json`: real bar count per photo, as distinct labelled boxes. The dataset repeats many labels
+  (rebar-high.jpg has 272 bars but 1,088 labels), so raw label counts are wrong.
+- `reference-rebar.json`: what the shipped rebar model gives on these photos when run from Python with RF-DETR's
+  own preprocessing, after removing duplicate boxes. The Kotlin counter must match it.

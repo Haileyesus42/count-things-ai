@@ -1,5 +1,17 @@
 {
- "rebar-low.jpg": 46,
- "rebar-mid.jpg": 247,
- "rebar-high.jpg": 1088
+ "rebar-low.png": {
+  "bars": 46,
+  "labels_in_dataset": 46,
+  "source": "rebar_1987_28MM_jpg.rf.a98f3d75149ba10744401387649fafe7.jpg"
+ },
+ "rebar-mid.png": {
+  "bars": 247,
+  "labels_in_dataset": 247,
+  "source": "rebar_825_12MM_jpg.rf.9fd6717b7218c297a54e84efa12be995.jpg"
+ },
+ "rebar-high.png": {
+  "bars": 272,
+  "labels_in_dataset": 1088,
+  "source": "rebar_1060_12MM_jpg.rf.174896db44845a3c82d64327b50a7796.jpg"
+ }
 }

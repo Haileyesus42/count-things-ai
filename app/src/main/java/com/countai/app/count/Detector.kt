@@ -58,56 +58,40 @@ object Rfdetr {
     }
 
     /**
-     * Raw outputs -> detections above [threshold], highest score first, at most [maxDets].
-     * Like rfdetr's PostProcess: sigmoid over every (query, class) pair, so one query can count for two classes.
+     * Raw outputs -> detections above [threshold], highest score first.
+     * Each query counts once, as its best-scoring class, so one item can't be counted twice under two labels.
      * [classes] limits the result to those class ids (null = all).
      */
     fun decode(
         boxes: FloatArray, logits: FloatArray, numClasses: Int, imgW: Float, imgH: Float,
-        threshold: Float, classes: Set<Int>?, maxDets: Int = 300,
+        threshold: Float, classes: Set<Int>?,
     ): List<Det> {
         val q = boxes.size / 4
         val found = ArrayList<Det>()
         for (i in 0 until q) {
+            var best = -1
+            var bestLogit = Float.NEGATIVE_INFINITY
             for (k in 0 until numClasses) {
                 if (classes != null && k !in classes) continue
-                val s = 1f / (1f + exp(-logits[i * numClasses + k]))
-                if (s <= threshold) continue
-                found += Det(boxes[i * 4] * imgW, boxes[i * 4 + 1] * imgH, boxes[i * 4 + 2] * imgW, boxes[i * 4 + 3] * imgH, s, k)
+                val v = logits[i * numClasses + k]
+                if (v > bestLogit) { bestLogit = v; best = k }
             }
+            if (best < 0) continue
+            val s = 1f / (1f + exp(-bestLogit))
+            if (s <= threshold) continue
+            found += Det(boxes[i * 4] * imgW, boxes[i * 4 + 1] * imgH, boxes[i * 4 + 2] * imgW, boxes[i * 4 + 3] * imgH, s, best)
         }
         found.sortByDescending { it.score }
-        return if (found.size > maxDets) found.subList(0, maxDets) else found
-    }
-}
-
-/** A square crop of the photo, in photo pixels. */
-data class Tile(val x: Int, val y: Int, val size: Int)
-
-object Tiling {
-    /**
-     * Square tiles covering a [w]×[h] photo, [grid] across the short side, overlapping by [overlap].
-     * grid = 1 means one centre-free pass over the whole photo (no tiling).
-     */
-    fun plan(w: Int, h: Int, grid: Int, overlap: Float = 0.2f): List<Tile> {
-        if (grid <= 1) return listOf(Tile(0, 0, -1))
-        val short = min(w, h)
-        val size = (short / (grid - (grid - 1) * overlap)).toInt().coerceAtLeast(1)
-        fun starts(len: Int): List<Int> {
-            val n = maxOf(1, Math.ceil(((len - size) / (size * (1 - overlap))).toDouble()).toInt() + 1)
-            return if (n == 1) listOf(max(0, (len - size) / 2)) else (0 until n).map { ((len - size).toFloat() * it / (n - 1)).toInt() }
-        }
-        return starts(h).flatMap { y -> starts(w).map { x -> Tile(x, y, size) } }
+        return found
     }
 
     /**
-     * Joins detections from overlapping tiles: of two boxes of one class overlapping more than [iou], keep the
-     * higher score. Within one tile the model already gives one box per item.
+     * Drops boxes that overlap a higher-scoring box by more than [iou]: the same item found twice.
+     * [dets] must be sorted by score, highest first.
      */
-    fun merge(dets: List<Det>, iou: Float = 0.5f): List<Det> {
-        val sorted = dets.sortedByDescending { it.score }
+    fun dedup(dets: List<Det>, iou: Float): List<Det> {
         val kept = ArrayList<Det>()
-        for (d in sorted) if (kept.none { it.cls == d.cls && iou(it, d) > iou }) kept += d
+        for (d in dets) if (kept.none { iou(it, d) > iou }) kept += d
         return kept
     }
 
@@ -129,50 +113,42 @@ data class ModelSpec(
     val threshold: Float,
     /** Detections below this score are drawn as "check me" rings. */
     val unsureBelow: Float,
-    /** Tiles across the short side; 1 = whole photo in one pass. Dense bundles need more than 300 per photo. */
-    val grid: Int = 1,
+    /** Boxes overlapping more than this count as one item; 0 = keep all. */
+    val dedupIou: Float = 0f,
+    /** Most items the model can return for one photo (RF-DETR's queries). A count this close may be short. */
+    val limit: Int = 300,
 )
 
 /** Which model, and which of its classes, counts each template. Template keys come from Template.key. */
 object Models {
-    val coco = ModelSpec("coco", "models/rfdetr-nano-coco-int8.onnx", 384, 91, threshold = 0.5f, unsureBelow = 0.7f)
+    /**
+     * RF-DETR Base trained on the Roboflow rebar dataset (depo-rwawy/rebar-bixqx v6), 50 epochs, int8.
+     * That dataset labels many bars 2-4 times, so the model sometimes boxes one bar twice: dedupIou removes those.
+     * Threshold and dedupIou were chosen on the validation photos (see training/README.md).
+     */
+    val rebar = ModelSpec("rebar", "models/rebar-rfdetr-base-int8.onnx", 560, 3, threshold = 0.5f, unsureBelow = 0.7f, dedupIou = 0.5f)
 
-    /** COCO class ids, as RF-DETR numbers them. */
     val byTemplate: Map<String, Pair<ModelSpec, Set<Int>?>> = mapOf(
-        "people" to (coco to setOf(1)),
-        "bottles" to (coco to setOf(44)),
-        "bottles_and_vials" to (coco to setOf(44)),
-        "chairs" to (coco to setOf(62)),
-        "chickens" to (coco to setOf(16)),
-        "chicks" to (coco to setOf(16)),
-        "sheep_and_goats" to (coco to setOf(20)),
-        "cattle" to (coco to setOf(21)),
-        "fruit" to (coco to setOf(52, 53, 55)),
-        // "rebar_ends" to (rebar to null)  <- add when the trained rebar model is in assets/models
+        "rebar_ends" to (rebar to null),
     )
 
     fun forTemplate(key: String) = byTemplate[key]
 }
 
-/** Counts one photo with one model: tiles, runs, decodes, merges. Pure Kotlin, so it runs in unit tests too. */
+/**
+ * Counts one photo with one model, in a single pass over the whole photo, the way the model was trained.
+ * (Cutting the photo into tiles enlarges the items and the model then miscounts; see training/README.md.)
+ * Pure Kotlin, so it runs in unit tests too.
+ */
 class Counter(private val engines: (ModelSpec) -> Engine) {
-    fun count(argb: IntArray, w: Int, h: Int, spec: ModelSpec, classes: Set<Int>?): List<Det> {
-        val engine = engines(spec)
-        val all = ArrayList<Det>()
-        for (t in Tiling.plan(w, h, spec.grid)) {
-            val (px, tw, th, ox, oy) = if (t.size < 0) {
-                Crop(argb, w, h, 0, 0)
-            } else {
-                val crop = IntArray(t.size * t.size)
-                for (y in 0 until t.size) System.arraycopy(argb, (t.y + y) * w + t.x, crop, y * t.size, t.size)
-                Crop(crop, t.size, t.size, t.x, t.y)
-            }
-            val (boxes, logits) = engine.run(Rfdetr.preprocess(px, tw, th, spec.resolution), spec.resolution)
-            Rfdetr.decode(boxes, logits, spec.numClasses, tw.toFloat(), th.toFloat(), spec.threshold, classes)
-                .mapTo(all) { it.copy(x = it.x + ox, y = it.y + oy) }
-        }
-        return if (spec.grid > 1) Tiling.merge(all) else all
-    }
+    /** Boxes the model returned for the last photo, before duplicates were removed. */
+    var lastRaw = 0
+        private set
 
-    private data class Crop(val px: IntArray, val w: Int, val h: Int, val ox: Int, val oy: Int)
+    fun count(argb: IntArray, w: Int, h: Int, spec: ModelSpec, classes: Set<Int>?): List<Det> {
+        val (boxes, logits) = engines(spec).run(Rfdetr.preprocess(argb, w, h, spec.resolution), spec.resolution)
+        val dets = Rfdetr.decode(boxes, logits, spec.numClasses, w.toFloat(), h.toFloat(), spec.threshold, classes)
+        lastRaw = dets.size
+        return if (spec.dedupIou > 0f) Rfdetr.dedup(dets, spec.dedupIou) else dets
+    }
 }

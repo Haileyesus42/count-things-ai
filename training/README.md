@@ -10,7 +10,19 @@ Each job trains an RF-DETR model on a Roboflow dataset, using a Kaggle GPU. It t
 ## Dataset check (December 2026)
 
 - **pipe** (hiral / pipe-counting-4rbib v1): 8,792 photos but **0 labelled pipes**. Nothing can be trained from it; find or label another pipe dataset first.
-- **rebar** (depo-rwawy / rebar-bixqx v6): 2,103 labelled photos, median 230 bars per photo, up to 1,600. A third have more than 300 bars, RF-DETR's limit per pass, so the app counts dense photos in tiles (`ModelSpec.grid`) and the training should use tiles or crops too.
+- **rebar** (depo-rwawy / rebar-bixqx v6): 2,103 labelled photos, but **half its boxes are exact duplicates** (some bars labelled 2-4 times). Real counts: median 147 bars per test photo, at most 397; 2 of 210 test photos exceed RF-DETR's 300 per pass. `train.py` now removes the duplicates before training.
+
+## Rebar model in the app (RF-DETR Base, 50 epochs, trained on the duplicated labels)
+
+Shipped as `app/src/main/assets/models/rebar-rfdetr-base-int8.onnx` (int8, 29.9 MB). Measured on all 210 real test photos against the real (distinct) bar counts:
+
+| | Raw output | Duplicate boxes removed (what the app does) |
+|---|---|---|
+| Within ±2% (launch gate: 85%) | 94 (45%) | 162 (77%) |
+| Exact | 43 | 83 |
+| Mean error | 36% | 1.6% |
+
+The score threshold (0.5) and duplicate overlap (IoU 0.5) were chosen on the 422 validation photos (best: 80.6%) and scored on test once. Tuning can't close the gap: the model learned to box some bars twice from the duplicated labels. Retraining with this `train.py` (duplicates removed) is the next step. Counting in tiles was tried and rejected: tiles enlarge the bars and the model then over-counts (247 bars came out as 444).
 
 ## One-time setup
 
