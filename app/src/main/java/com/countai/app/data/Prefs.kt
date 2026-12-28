@@ -16,7 +16,11 @@ object Prefs {
     }
 
     val onboarded: Boolean get() = sp?.getBoolean("onboarded", false) ?: true
-    val lang: Lang get() = if (sp?.getString("lang", "en") == "am") Lang.AM else Lang.EN
+    /** The chosen language; before any choice, Amharic if the phone is set to Amharic. */
+    val lang: Lang get() {
+        val phone = if (java.util.Locale.getDefault().language == "am") "am" else "en"
+        return if (sp?.getString("lang", phone) == "am") Lang.AM else Lang.EN
+    }
 
     fun setLang(l: Lang) = sp?.edit()?.putString("lang", if (l == Lang.AM) "am" else "en")?.apply()
     fun setOnboarded() = sp?.edit()?.putBoolean("onboarded", true)?.apply()

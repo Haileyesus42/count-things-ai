@@ -1,4 +1,4 @@
-# Original 23 s track for the CountAI promo: 120 BPM, A minor (Am F C G), cuts on the beat, SFX on real events.
+# Original 23 s track for the Qotari AI promo: 120 BPM, A minor (Am F C G), cuts on the beat, SFX on real events.
 import numpy as np, wave, sys
 import json
 SR=44100

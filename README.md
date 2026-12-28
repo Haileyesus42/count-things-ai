@@ -1,6 +1,6 @@
 # count-things-ai
 
-CountAI is an AI photo-counting app for Android, built for workers in Ethiopia. You take a photo, the AI decides what to count, marks every item and gives a total. You fix any wrong marks, then save or share the count.
+Qotari AI is an AI photo-counting app for Android, built for workers in Ethiopia. You take a photo, the AI decides what to count, marks every item and gives a total. You fix any wrong marks, then save or share the count.
 
 This repository holds the **debug build**: all 9 screens from the design, in English and Amharic, running on demo data. There's no real camera, AI or payment yet.
 

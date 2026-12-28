@@ -107,7 +107,7 @@ fun WelcomeScreen(onLang: (Lang) -> Unit, onCategory: (Int) -> Unit) {
             .verticalScroll(rememberScrollState()).padding(horizontal = Space.xl),
     ) {
         Row(Modifier.fillMaxWidth().padding(top = Space.l), verticalAlignment = Alignment.CenterVertically) {
-            Text("Count", style = txt(22, FontWeight.ExtraBold))
+            Text("Qotari ", style = txt(22, FontWeight.ExtraBold))
             Text("AI", style = txt(22, FontWeight.ExtraBold, c.primary))
             Spacer(Modifier.weight(1f))
             Chip("EN", s.lang == Lang.EN) { onLang(Lang.EN) }

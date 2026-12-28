@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send a CountAI training job to Kaggle's GPU from your laptop.
+"""Send a Qotari AI training job to Kaggle's GPU from your laptop.
 
     python3 training/push.py pipe      # or: rebar
 

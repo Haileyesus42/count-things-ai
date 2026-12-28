@@ -1,4 +1,4 @@
-# CountAI: train an RF-DETR counting model on a Roboflow dataset, then measure counting accuracy.
+# Qotari AI: train an RF-DETR counting model on a Roboflow dataset, then measure counting accuracy.
 # Runs as a private Kaggle script with GPU and internet.
 import json, os, subprocess, sys, time
 

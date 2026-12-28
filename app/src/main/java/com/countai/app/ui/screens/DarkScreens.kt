@@ -111,11 +111,11 @@ private fun DarkFrame(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Night)) { content() }
 }
 
-/** "Count" in white, "AI" in amber. */
+/** "Qotari" in white, "AI" in amber. */
 @Composable
 private fun Wordmark() {
     Row {
-        Text("Count", style = txt(22, FontWeight.ExtraBold, Color.White))
+        Text("Qotari ", style = txt(22, FontWeight.ExtraBold, Color.White))
         Text("AI", style = txt(22, FontWeight.ExtraBold, CountTheme.c.primary))
     }
 }

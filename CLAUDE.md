@@ -1,4 +1,4 @@
-# CountAI: notes for Claude
+# Qotari AI: notes for Claude
 
 - Android app: Kotlin, Jetpack Compose, Material 3, Navigation Compose. minSdk 26, targetSdk 35. Debug app id: `com.countai.app.debug`.
 - Build: `./gradlew assembleDebug`. Screenshot tests: `./gradlew recordPaparazziDebug` / `verifyPaparazziDebug`.

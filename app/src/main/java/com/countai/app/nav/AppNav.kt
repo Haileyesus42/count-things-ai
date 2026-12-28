@@ -209,7 +209,7 @@ private fun DebugIndex(nav: NavHostController, lang: Lang, onLang: (Lang) -> Uni
         Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(Space.l),
     ) {
-        Text("CountAI debug", style = txt(24, FontWeight.Bold))
+        Text("Qotari AI debug", style = txt(24, FontWeight.Bold))
         Text("${Screen.entries.size} screens registered · counting runs on this phone", style = txt(13, color = c.textSecondary))
         Spacer(Modifier.height(Space.l))
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {

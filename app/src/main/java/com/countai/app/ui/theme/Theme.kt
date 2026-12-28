@@ -9,7 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-/** Semantic tokens from the CountAI design system board. */
+/** Semantic tokens from the Qotari AI design system board. */
 @Immutable
 data class CountColors(
     val primary: Color,

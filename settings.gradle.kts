@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "CountAI"
+rootProject.name = "QotariAI"
 include(":app")
