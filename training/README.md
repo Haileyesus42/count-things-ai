@@ -9,7 +9,17 @@ Each job trains an RF-DETR model on a Roboflow dataset, using a Kaggle GPU. It t
 
 ## Dataset check (December 2026)
 
-- **pipe** (hiral / pipe-counting-4rbib v1): 8,792 photos but **0 labelled pipes**. Nothing can be trained from it; find or label another pipe dataset first.
+- **pipe** (hiral / pipe-counting-4rbib): the project has ~560,000 labels (366,844 round "circle", plus square "S w h t" and rectangular "R w h t" tubes by size), but its only published version, v1, was generated before labelling and has **0 labels**. Fork the project into your own Roboflow workspace, generate a new version, and put its workspace, project and version into the jobs below.
+
+## Pipe and tube jobs (same forked dataset)
+
+| Job | Template | Classes trained |
+|---|---|---|
+| `pipe` | Pipes | round only (`circle`) |
+| `tube` | Square and rectangular tubes | every `S` and `R` size, merged as one |
+| `mixed` | Mixed stock | `round`, `square`, `rectangular`, counted separately |
+
+The `classes` field of a job maps the class names to train to the dataset's label names; anything not listed is dropped.
 - **rebar** (depo-rwawy / rebar-bixqx v6): 2,103 labelled photos, but **half its boxes are exact duplicates** (some bars labelled 2-4 times). Real counts: median 147 bars per test photo, at most 397; 2 of 210 test photos exceed RF-DETR's 300 per pass. `train.py` now removes the duplicates before training.
 
 ## Rebar model in the app (RF-DETR Base, 50 epochs, trained on the duplicated labels)

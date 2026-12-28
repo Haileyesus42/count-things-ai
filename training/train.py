@@ -16,6 +16,8 @@ LR = 1e-4
 THRESHOLD = 0.5           # confidence above which a detection counts as one item
 OUT_DIR = f"/kaggle/working/{CATEGORY}_{TEMPLATE}_rfdetr"
 RESUME_FROM = None
+# Which of the dataset's label classes to train on, as {"new class": ["dataset class", ...]}. Empty = all, as labelled.
+CLASS_MAP = __CLASS_MAP__
 
 def log(msg):
     print(f"[countai {time.strftime('%H:%M:%S')}] {msg}", flush=True)
@@ -31,6 +33,24 @@ rf = Roboflow(api_key=ROBOFLOW_API_KEY)
 ds = rf.workspace(ROBOFLOW_WORKSPACE).project(ROBOFLOW_PROJECT).version(ROBOFLOW_VERSION).download(
     "coco", location="/kaggle/working/data", overwrite=True)
 data_dir = ds.location
+
+# Keep only the classes this job counts, renamed and merged as CLASS_MAP says (e.g. all pipe sizes -> "tube").
+if CLASS_MAP:
+    for split in ("train", "valid", "test"):
+        p = os.path.join(data_dir, split, "_annotations.coco.json")
+        if not os.path.exists(p):
+            continue
+        a = json.load(open(p))
+        by_name = {c["name"]: c["id"] for c in a["categories"]}
+        missing = [n for names in CLASS_MAP.values() for n in names if n not in by_name]
+        if missing:
+            sys.exit(f"{split}: dataset has no class {missing}; it has {sorted(by_name)}")
+        new_id = {by_name[n]: i for i, names in enumerate(CLASS_MAP.values()) for n in names}
+        before = len(a["annotations"])
+        a["annotations"] = [dict(x, category_id=new_id[x["category_id"]]) for x in a["annotations"] if x["category_id"] in new_id]
+        a["categories"] = [{"id": i, "name": n, "supercategory": "none"} for i, n in enumerate(CLASS_MAP)]
+        json.dump(a, open(p, "w"))
+        log(f"{split}: kept {len(a['annotations'])} of {before} boxes as {list(CLASS_MAP)}")
 
 # Some Roboflow exports label the same item 2-4 times (rebar-bixqx v6: half its boxes are exact copies).
 # Training on that teaches the model to box one item twice, so keep one box per distinct position.
@@ -56,6 +76,10 @@ for split in ("train", "valid", "test"):
         log(f"{split}: {len(a['images'])} images, {len(a['annotations'])} boxes")
     else:
         log(f"{split}: missing")
+
+train_ann = json.load(open(os.path.join(data_dir, "train", "_annotations.coco.json")))
+if not train_ann["annotations"]:
+    sys.exit("The training photos have no labels. Use a dataset version that was generated after labelling.")
 
 from rfdetr import RFDETRBase
 os.makedirs(OUT_DIR, exist_ok=True)

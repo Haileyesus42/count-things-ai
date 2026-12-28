@@ -32,6 +32,8 @@ def main() -> None:
         sys.exit(f"Usage: python3 training/push.py <job>   jobs: {', '.join(jobs)}")
     name = sys.argv[1]
     job = json.loads((HERE / "jobs" / f"{name}.json").read_text())
+    if "YOUR-" in job["roboflow_workspace"] + job["roboflow_project"]:
+        sys.exit(f"Fill in your Roboflow workspace, project and version in training/jobs/{name}.json first.")
     if not shutil.which("kaggle"):
         sys.exit("The Kaggle tool is missing. Install it with: pip install kaggle")
 
@@ -40,6 +42,7 @@ def main() -> None:
         "__ROBOFLOW_KEY__": roboflow_key(), "__CATEGORY__": job["category"], "__TEMPLATE__": job["template"],
         "__WORKSPACE__": job["roboflow_workspace"], "__PROJECT__": job["roboflow_project"],
         "__VERSION__": str(job["roboflow_version"]), "__EPOCHS__": str(job["epochs"]),
+        "__CLASS_MAP__": json.dumps(job.get("classes", {})),
     }.items():
         script = script.replace(k, v)
 
