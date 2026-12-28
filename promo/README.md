@@ -1,36 +1,37 @@
 # Promo videos
 
 - `countai-promo-en.mp4`: English
-- `countai-promo-am.mp4`: Amharic
+- `countai-promo-am.mp4`: Amharic, with English under each line
 
-23 s each, 1080x1920 (9:16), 30 fps, with an original soundtrack (`countai-track.wav`). For TikTok, Telegram, Facebook/Instagram Reels and WhatsApp Status.
-Fast cuts on bold colour backgrounds, with the real app screens in the bottom half.
+23 s each, 1080x1920 (9:16), 30 fps, with an original soundtrack (`countai-track.wav`). For TikTok, Telegram,
+Facebook/Instagram Reels and WhatsApp Status.
+
+The story: a real rebar bundle ("How many bars?"), the model's real marks appearing as a line scans the photo and the
+count climbs to 246, then the app's own result, fix and history screens in a phone, then the end card
+("For Android · Works offline"). No download link yet: add one to the end card when the app is listed.
 
 Everything shown is real: the rebar photo is from the test split of the Rebar dataset (depo-rwawy, Roboflow Universe,
-CC BY 4.0; credited on the end card), the 246 marks and the count are what the app's rebar model found on it, and the
-phone screens are the app's screenshot tests rendered at full phone resolution.
+CC BY 4.0; credited on the end card), the 246 marks are what the app's rebar model found on it, and the phone screens
+are the app's screenshot tests rendered at full phone resolution.
+
+## Files in src/
+
+- `phones-en.html`, `phones-am.html`: these videos
+- `fastcut.html`: an alternative fast-cut style (bold colour scenes, screens in the bottom half; `__L__` = en or am)
+- `shoot.js`: renders one frame per 1/30 s: `node shoot.js all frames phones-en.html`
+- `music.py`: the soundtrack, synthesised from scratch (no samples, nothing to license)
 
 ## Making them again
 
-Needs Node with Playwright and ffmpeg. In a work folder put:
-- `fonts.css` and `fonts/`: Noto Sans Ethiopic and Inter from Google Fonts, saved locally
-- `photo.png`: app/src/test/resources/photos/rebar-mid.png
-- `hi/`: result, fix, history and camera screens for `en` and `am` (`camera-en.png`...), recorded with
-  `Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, useDeviceResolution = true)` in ScreensTest (don't commit that change)
-- `index-en.html` / `index-am.html`: `src/promo.html` with `__L__` set to the language and `__DETS__` set to the
-  `dets` of rebar-mid.png from reference-rebar.json
+Needs Node with Playwright, ffmpeg and numpy. In a work folder put `fonts.css` + `fonts/` (Noto Sans Ethiopic and Inter
+from Google Fonts, saved locally), `photo.png` (app/src/test/resources/photos/rebar-mid.png) and `hi/` with the app's
+result, fix and history screens per language (`result-en.png`...), recorded with
+`Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, useDeviceResolution = true)` in ScreensTest (don't commit that change).
+Replace `__DETS__` in the page with the `dets` of rebar-mid.png from reference-rebar.json, then:
 
-Then for each language:
-
-    node src/shoot.js all frames index-en.html
-    ffmpeg -framerate 30 -i frames/f%04d.png -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart countai-promo-en.mp4
-
-## Soundtrack
-
-`countai-track.wav` is original, made by `src/music.py` (synthesised, no samples): 120 BPM in A minor, every scene
-cut on a beat, a shutter click when the photo is taken, ticks while the marks appear, a bell on "246", a pop and a
-cross sound on the fix tap. It's yours to use anywhere, with no copyright claims. Mixed into the videos at -14 LUFS:
-
-    python3 src/music.py countai-track.wav     # needs numpy
+    python3 src/music.py countai-track.wav '{"cuts":[4,10,13,16,19],"clicks":[],"ticks":[4.5,8.7],"pops":[],"crosses":[],"end":19}'
+    node src/shoot.js all frames phones-en.html
     ffmpeg -framerate 30 -i frames/f%04d.png -i countai-track.wav -map 0:v -map 1:a -c:v libx264 -crf 18 -pix_fmt yuv420p \
       -af "loudnorm=I=-14:TP=-1.5:LRA=7" -c:a aac -b:a 192k -shortest -movflags +faststart countai-promo-en.mp4
+
+The soundtrack is 120 BPM in A minor, with a whoosh on each scene change, ticks while the marks appear and a bell on 246.

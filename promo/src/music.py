@@ -1,6 +1,9 @@
 # Original 23 s track for the CountAI promo: 120 BPM, A minor (Am F C G), cuts on the beat, SFX on real events.
 import numpy as np, wave, sys
-SR=44100; DUR=23.0; N=int(SR*DUR); BEAT=0.5; out=np.zeros((N,2))
+import json
+SR=44100; DUR=23.0
+CFG=json.loads(sys.argv[2]) if len(sys.argv)>2 else {"cuts":[2,4,6,10,12,14.5,16.5,18.5],"clicks":[5.0],"ticks":[6.3,9.2],"pops":[13.0,18.6],"crosses":[13.25],"end":18.5}
+CUTS,CLICKS,TICKS,POPS,CROSSES,END=CFG["cuts"],CFG["clicks"],CFG["ticks"],CFG["pops"],CFG["crosses"],CFG["end"]; N=int(SR*DUR); BEAT=0.5; out=np.zeros((N,2))
 rng=np.random.default_rng(7)
 def add(sig,t,gain=1.0,pan=0.0):
     i=int(t*SR); j=min(N,i+len(sig)); 
@@ -54,7 +57,7 @@ for b in range(bars):
     if t0<2 or 20<=t0<22:
         for k,m in enumerate(chord): add(lp(tone(NOTE(m),2.2,1.2,'tri',.15),3),t0,0.12,(k-1)*0.5)
 # lead hook (scene E: the big number) and end card
-for t,m in [(10.0,76),(10.25,79),(10.5,81),(11.0,79),(11.25,76),(11.5,72),(18.5,76),(18.75,79),(19.0,81),(19.5,84)]:
+for t,m in [(10.0,76),(10.25,79),(10.5,81),(11.0,79),(11.25,76),(11.5,72),(END,76),(END+.25,79),(END+.5,81),(END+1.0,84)]:
     add(tone(NOTE(m),.35,.22,'tri'),t,0.28)
 # final chord ring-out
 for k,m in enumerate([45,57,60,64,69]): add(lp(tone(NOTE(m),1.0,.5,'saw',.002),5),22.0,0.16,(k-2)*0.25)
@@ -63,17 +66,17 @@ add(kick(),22.0,1.0); add(clap(),22.0,0.5)
 def whoosh(d=.28):
     n=int(d*SR); x=rng.standard_normal(n); t=np.arange(n)/n
     return lp(x,3)*np.sin(np.pi*t)**2*0.35
-for cut in (2,4,6,10,12,14.5,16.5,18.5): add(whoosh(),cut-0.28,0.6,0.2)
+for cut in CUTS: add(whoosh(),cut-0.28,0.6,0.2)
 def click():
     n=int(.08*SR); x=rng.standard_normal(n)*env(n,.0003,.008); return x+0.6*tone(2200,.08,.01,'sine',.0003)
-add(click(),5.0,0.9); add(click(),5.09,0.5)                              # shutter
+for c in CLICKS: add(click(),c,0.9); add(click(),c+0.09,0.5)                # shutter
 def tick(f): return tone(f,.03,.012,'sine',.0005)
-for k,tt in enumerate(np.arange(6.3,9.2,0.045)): add(tick(1800+600*((tt-6.3)/2.9)),tt,0.07,((k%2)*2-1)*0.4)  # marks appearing
+for k,tt in enumerate(np.arange(TICKS[0],TICKS[1],0.045)): add(tick(1800+600*((tt-TICKS[0])/(TICKS[1]-TICKS[0]))),tt,0.07,((k%2)*2-1)*0.4)  # marks appearing
 def bell(f): n=int(1.4*SR); t=np.arange(n)/SR; return (np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*2.76*t)+.25*np.sin(2*np.pi*f*5.4*t))*env(n,.001,.45)
 add(bell(NOTE(88)),10.0,0.22); add(bell(NOTE(93)),10.06,0.12)               # 246
 def pop(): return tone(900,.09,.03,'sine',.0005)*np.linspace(1,0,int(.09*SR))
-add(pop(),13.0,0.5); add(tone(320,.12,.05,'tri'),13.25,0.35)                 # tap a mark, it turns to a cross
-add(pop(),18.6,0.3)
+for p_ in POPS: add(pop(),p_,0.5)
+for x_ in CROSSES: add(tone(320,.12,.05,'tri'),x_,0.35)
 # master: gentle glue + limiter + fades
 out=np.tanh(out*1.3)/np.tanh(1.3); out/=np.max(np.abs(out))/0.89
 f=int(.05*SR); out[:f]*=np.linspace(0,1,f)[:,None]; g=int(.4*SR); out[-g:]*=np.linspace(1,0,g)[:,None]
