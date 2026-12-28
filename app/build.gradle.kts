@@ -55,6 +55,11 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+    // Live camera on the home screen.
+    val camerax = "1.4.1"
+    implementation("androidx.camera:camera-camera2:$camerax")
+    implementation("androidx.camera:camera-lifecycle:$camerax")
+    implementation("androidx.camera:camera-view:$camerax")
     testImplementation("junit:junit:4.13.2")
     // Desktop build of the same ONNX Runtime, so CounterTest runs the real model on this machine.
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")

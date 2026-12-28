@@ -53,11 +53,10 @@ import com.countai.app.i18n.En
 import com.countai.app.i18n.Lang
 import com.countai.app.i18n.LocalStrings
 import com.countai.app.ui.Chip
-import com.countai.app.ui.Tab
+import com.countai.app.ui.Marked
+import com.countai.app.data.Prefs
 import com.countai.app.ui.screens.CameraScreen
-import com.countai.app.ui.screens.CountingScreen
 import com.countai.app.ui.screens.CreditsScreen
-import com.countai.app.ui.screens.FixScreen
 import com.countai.app.ui.screens.HistoryScreen
 import com.countai.app.ui.screens.ManualScreen
 import com.countai.app.ui.screens.PoorPhotoScreen
@@ -71,12 +70,12 @@ import com.countai.app.ui.txt
 
 /** The product screens, plus the debug index. */
 enum class Screen(val route: String, val title: String, val dark: Boolean) {
-    WELCOME("welcome", "1 · Welcome and job category", false),
-    TEMPLATES("templates", "2 · Templates for the category", false),
-    CAMERA("camera", "3 · Camera", true),
+    WELCOME("welcome", "1 · Welcome (first launch)", true),
+    CAMERA("camera", "2 · Camera home", true),
+    TEMPLATES("templates", "3 · Pick what to count", false),
     COUNTING("counting", "4 · Counting", true),
-    RESULT("result", "5 · Result", true),
-    FIX("fix", "6 · Fix marks", true),
+    RESULT("result", "5 · Result and fix", true),
+    FIX("fix", "6 · Fix marks (same as result)", true),
     BLURRY("blurry", "7 · Too blurry", true),
     MANUAL("manual", "8 · Manual counter", true),
     HISTORY("history", "9 · History", false),
@@ -88,9 +87,10 @@ const val DEBUG_ROUTE = "debug"
 @Composable
 fun AppNav(lang: Lang, onLang: (Lang) -> Unit) {
     val nav = rememberNavController()
+    val start = remember { if (Prefs.onboarded) Screen.CAMERA.route else Screen.WELCOME.route }
     CompositionLocalProvider(LocalStrings provides if (lang == Lang.AM) Am else En) {
-        NavHost(navController = nav, startDestination = DEBUG_ROUTE) {
-            composable(DEBUG_ROUTE) {
+        NavHost(navController = nav, startDestination = start) {
+            composable(DEBUG_ROUTE, deepLinks = listOf(navDeepLink { uriPattern = "countai://screen/$DEBUG_ROUTE" })) {
                 CountAITheme(dark = false) { DebugIndex(nav, lang, onLang) }
             }
             Screen.entries.forEach { screen ->
@@ -107,56 +107,53 @@ fun AppNav(lang: Lang, onLang: (Lang) -> Unit) {
                 ) { entry ->
                     val cat = entry.arguments?.getInt("cat") ?: -1
                     remember(cat) {
-                        if (cat in Templates.byCategory.indices && cat != Templates.category.intValue) {
-                            Templates.category.intValue = cat
-                            Templates.template.intValue = 0
-                        }
+                        if (cat in Templates.byCategory.indices && cat != Templates.category.intValue) Prefs.choose(cat, 0)
                         cat
                     }
-                    CountAITheme(dark = screen.dark) { Route(screen, nav, onLang) }
+                    CountAITheme(dark = screen.dark) { Route(screen, nav) { onLang(it) } }
                 }
             }
         }
     }
 }
 
-private fun NavHostController.tab(t: Tab) {
-    val route = when (t) {
-        Tab.COUNT -> Screen.CAMERA.route
-        Tab.HISTORY -> Screen.HISTORY.route
-        Tab.CREDITS -> Screen.CREDITS.route
-    }
-    navigate(route) { launchSingleTop = true }
+private fun NavHostController.home() = navigate(Screen.CAMERA.route) {
+    popUpTo(Screen.CAMERA.route) { inclusive = false }
+    launchSingleTop = true
 }
 
-/** Saves the current count to History, with a small copy of the photo. */
-private fun saveToHistory(count: Int, en: String, am: String) {
+/** Saves the current count to History, with a small copy of the photo and its marks. */
+private fun saveToHistory(count: Int, en: String, am: String, marked: Boolean) {
     val now = LocalTime.now()
     val thumb = CountSession.photo?.let { img ->
-        val b = img.asAndroidBitmap()
-        val side = minOf(b.width, b.height)
-        android.graphics.Bitmap.createScaledBitmap(
-            android.graphics.Bitmap.createBitmap(b, (b.width - side) / 2, (b.height - side) / 2, side, side), 144, 144, true,
-        ).asImageBitmap()
+        if (marked) Marked.render(img, 240, square = true).asImageBitmap() else {
+            val b = img.asAndroidBitmap()
+            val side = minOf(b.width, b.height)
+            android.graphics.Bitmap.createScaledBitmap(
+                android.graphics.Bitmap.createBitmap(b, (b.width - side) / 2, (b.height - side) / 2, side, side), 240, 240, true,
+            ).asImageBitmap()
+        }
     }
     Demo.history.add(0, Demo.Saved(en, am, count, now.hour, now.minute, 0, thumb = thumb))
+    Demo.lastSaved.value = count
 }
 
 @Composable
 private fun Route(screen: Screen, nav: NavHostController, onLang: (Lang) -> Unit) {
     val back: () -> Unit = { if (!nav.popBackStack()) nav.navigate(Screen.CAMERA.route) }
     val context = LocalContext.current
+    val s = com.countai.app.i18n.Str.s
     val shot = remember { mutableStateOf<android.net.Uri?>(null) }
     val count: (android.net.Uri) -> Unit = { uri ->
         CountSession.start(context, uri)
-        nav.navigate(Screen.COUNTING.route)
+        nav.navigate(Screen.RESULT.route) { launchSingleTop = true }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = shot.value
         if (ok && uri != null) count(uri)
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) count(uri) }
-    val takePhoto: () -> Unit = {
+    val systemCamera: () -> Unit = {
         val dir = File(context.cacheDir, "photos").apply { mkdirs() }
         val file = File(dir, "shot-${System.currentTimeMillis()}.jpg")
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.photos", file)
@@ -166,49 +163,42 @@ private fun Route(screen: Screen, nav: NavHostController, onLang: (Lang) -> Unit
     val pickPhoto: () -> Unit = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     when (screen) {
         Screen.WELCOME -> WelcomeScreen(onLang = onLang, onCategory = { i ->
-            if (i != Templates.category.intValue) {
-                Templates.category.intValue = i
-                Templates.template.intValue = 0
-            }
-            nav.navigate(Screen.TEMPLATES.route)
+            Prefs.choose(i, 0)
+            Prefs.setOnboarded()
+            nav.navigate(Screen.CAMERA.route) { popUpTo(Screen.WELCOME.route) { inclusive = true } }
         })
-        Screen.TEMPLATES -> TemplatesScreen(onBack = back, onPick = { i ->
-            Templates.template.intValue = i
-            nav.navigate(Screen.CAMERA.route) { launchSingleTop = true }
-        })
+        Screen.TEMPLATES -> TemplatesScreen(onBack = back, onPick = { nav.home() })
         Screen.CAMERA -> CameraScreen(
-            onShoot = takePhoto,
+            onPhoto = count,
+            onSystemCamera = systemCamera,
             onGallery = pickPhoto,
             onManual = { nav.navigate(Screen.MANUAL.route) },
-            onHistory = { nav.tab(Tab.HISTORY) },
-            onCredits = { nav.tab(Tab.CREDITS) },
+            onHistory = { nav.navigate(Screen.HISTORY.route) { launchSingleTop = true } },
+            onCredits = { nav.navigate(Screen.CREDITS.route) { launchSingleTop = true } },
             onTemplates = { nav.navigate(Screen.TEMPLATES.route) },
         )
-        Screen.COUNTING -> CountingScreen(
-            onDone = { nav.navigate(Screen.RESULT.route) { popUpTo(Screen.COUNTING.route) { inclusive = true } } },
-            onCancel = back,
-        )
-        Screen.RESULT -> ResultScreen(
-            onBack = back,
-            onFix = { nav.navigate(Screen.FIX.route) },
-            onPickOther = { nav.navigate(Screen.TEMPLATES.route) },
-            onManual = { nav.navigate(Screen.MANUAL.route) },
-            onRetake = { nav.navigate(Screen.CAMERA.route) { popUpTo(Screen.CAMERA.route) { inclusive = false }; launchSingleTop = true } },
-            onSave = {
-                val t = CountSession.counted ?: Templates.selected
-                saveToHistory(CountSession.total, t.en, t.am)
-                if (Demo.credits.intValue > 0) Demo.credits.intValue -= 1
-                nav.tab(Tab.HISTORY)
-            },
-        )
-        Screen.FIX -> FixScreen(onDone = back)
-        Screen.BLURRY -> PoorPhotoScreen(onClose = back, onRetake = back)
+        Screen.COUNTING, Screen.RESULT, Screen.FIX -> {
+            val t = CountSession.counted ?: Templates.selected
+            ResultScreen(
+                onBack = back,
+                onPickOther = { nav.navigate(Screen.TEMPLATES.route) },
+                onManual = { nav.navigate(Screen.MANUAL.route) },
+                onRetake = { nav.home() },
+                onSave = {
+                    saveToHistory(CountSession.total, t.en, t.am, marked = true)
+                    if (Demo.credits.intValue > 0) Demo.credits.intValue -= 1
+                    nav.home()
+                },
+                onShare = { Marked.shareCount(context, s.shareText(CountSession.total, if (s.lang == Lang.AM) t.am else t.en.lowercase())) },
+            )
+        }
+        Screen.BLURRY -> PoorPhotoScreen(onClose = back, onRetake = { nav.home() })
         Screen.MANUAL -> ManualScreen(onBack = back, onSave = { n ->
-            saveToHistory(n, "Manual count", "በእጅ ቆጠራ")
-            nav.tab(Tab.HISTORY)
+            saveToHistory(n, "Manual count", "በእጅ ቆጠራ", marked = false)
+            nav.home()
         })
-        Screen.HISTORY -> HistoryScreen(onTab = { nav.tab(it) }, onOpen = { nav.navigate(Screen.RESULT.route) })
-        Screen.CREDITS -> CreditsScreen(onTab = { nav.tab(it) })
+        Screen.HISTORY -> HistoryScreen(onBack = back, onOpen = { }, onShareDay = { Marked.shareText(context, it) })
+        Screen.CREDITS -> CreditsScreen(onBack = back)
     }
 }
 

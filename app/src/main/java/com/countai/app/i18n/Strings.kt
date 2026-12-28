@@ -107,6 +107,22 @@ data class S(
     val noPhotoYet: String,
     val items: String,
     val atLimit: String,
+    // Redesign: camera home, result sheet, history totals
+    val frameHint: String,
+    val allowCamera: String,
+    val allow: String,
+    val toCheck: (Int) -> String,
+    val tapToFix: String,
+    val saveN: (Int) -> String,
+    val savedN: (Int) -> String,
+    val share: String,
+    val shareDay: String,
+    val photos: (Int) -> String,
+    val shareText: (Int, String) -> String,
+    val dayText: (String) -> String,
+    val buyPack: (String) -> String,
+    val startHere: String,
+    val switchJob: String,
 )
 
 private fun ethTime(h24: Int, m: Int): String {
@@ -216,6 +232,21 @@ val En = S(
     noPhotoYet = "Take a photo to start counting.",
     items = "items",
     atLimit = "This photo may hold more than the 300 one photo can count. Count it in two photos, half each.",
+    frameHint = "Fill the corners with what you count",
+    allowCamera = "Allow the camera to count straight from here.",
+    allow = "Allow camera",
+    toCheck = { "$it to check" },
+    tapToFix = "Tap a mark to fix it",
+    saveN = { "Save $it" },
+    savedN = { "Saved · $it" },
+    share = "Share",
+    shareDay = "Share day",
+    photos = { if (it == 1) "1 photo" else "$it photos" },
+    shareText = { n, what -> "$n $what · counted with CountAI" },
+    dayText = { "$it · counted with CountAI" },
+    buyPack = { "Buy $it" },
+    startHere = "Take a photo",
+    switchJob = "Change job",
 )
 
 val Am = S(
@@ -312,6 +343,21 @@ val Am = S(
     noPhotoYet = "ለመቁጠር ፎቶ ያንሱ።",
     items = "ዕቃዎች",
     atLimit = "ይህ ፎቶ አንድ ፎቶ ሊቆጥረው ከሚችለው 300 በላይ ሊይዝ ይችላል። በሁለት ፎቶዎች፣ በግማሽ በግማሽ ይቁጠሩ።",
+    frameHint = "የሚቆጥሩት ነገር ማዕዘኖቹን ይሙላ",
+    allowCamera = "ከዚሁ በቀጥታ ለመቁጠር ካሜራውን ይፍቀዱ።",
+    allow = "ካሜራውን ፍቀድ",
+    toCheck = { "$it ይፈትሹ" },
+    tapToFix = "ለማስተካከል ምልክቱን ይንኩ",
+    saveN = { "$it አስቀምጥ" },
+    savedN = { "ተቀምጧል · $it" },
+    share = "አጋራ",
+    shareDay = "የዕለቱን አጋራ",
+    photos = { "$it ፎቶ" },
+    shareText = { n, what -> "$n $what · በCountAI ተቆጥሯል" },
+    dayText = { "$it · በCountAI ተቆጥሯል" },
+    buyPack = { "$it ይግዙ" },
+    startHere = "ፎቶ ያንሱ",
+    switchJob = "ሥራ ይቀይሩ",
 )
 
 val LocalStrings = staticCompositionLocalOf { En }

@@ -33,7 +33,9 @@
                 android:resource="@xml/photo_paths" />
         </provider>
     </application>
-    <!-- The phone's own camera app takes the photo, so CountAI needs no camera permission. -->
+    <!-- CountAI opens on a live camera. If the camera is refused, the phone's own camera app takes the photo instead. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <queries>
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />

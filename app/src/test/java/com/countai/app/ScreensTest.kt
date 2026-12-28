@@ -14,9 +14,7 @@ import com.countai.app.i18n.En
 import com.countai.app.i18n.LocalStrings
 import com.countai.app.i18n.S
 import com.countai.app.ui.screens.CameraScreen
-import com.countai.app.ui.screens.CountingScreen
 import com.countai.app.ui.screens.CreditsScreen
-import com.countai.app.ui.screens.FixScreen
 import com.countai.app.ui.screens.HistoryScreen
 import com.countai.app.ui.screens.ManualScreen
 import com.countai.app.ui.screens.ResultScreen
@@ -60,11 +58,12 @@ class ScreensTest {
 
     @Test
     fun startScreens() {
-        shot("welcome", false) { WelcomeScreen({}, {}) }
+        shot("welcome", true) { WelcomeScreen({}, {}) }
         choose(0, "Auto")
         shot("templates", false) { TemplatesScreen({}, {}) }
         CountSession.cancel()
-        shot("camera", true) { CameraScreen({}, {}, {}, {}, {}, {}) }
+        CountSession.photo = null
+        shot("camera_empty", true) { CameraScreen({}, {}, {}, {}, {}, {}, {}, live = false) }
         shot("credits", false) { CreditsScreen {} }
     }
 
@@ -77,10 +76,15 @@ class ScreensTest {
             shot("result_rebar_$tag", true) { ResultScreen({}, {}, {}, {}, {}, {}) }
         }
         countPhoto("rebar-mid.png")
-        shot("fix_rebar_mid", true) { FixScreen {} }
+        // A fix as a user makes it: remove the first mark the model is unsure of.
+        val unsure = CountSession.dets.indices.first { CountSession.unsure(it) }
+        CountSession.removed.add(unsure)
+        shot("fix_rebar_mid", true) { ResultScreen({}, {}, {}, {}, {}, {}) }
+        // The camera with the job rail, the last photo standing in for the live camera.
+        shot("camera", true) { CameraScreen({}, {}, {}, {}, {}, {}, {}, live = false) }
         CountSession.status = CountSession.Status.RUNNING
         CountSession.step = 2
-        shot("counting_rebar_mid", true) { CountingScreen({}, {}) }
+        shot("counting_rebar_mid", true) { ResultScreen({}, {}, {}, {}, {}, {}) }
         countPhoto("rebar-low.png")
         shot("manual_rebar_low", true) { ManualScreen({}, {}) }
     }
@@ -104,13 +108,14 @@ class ScreensTest {
     @Test
     fun historyAfterSavingRealCounts() {
         Demo.history.clear()
-        shot("history_empty", false) { HistoryScreen({}, {}) }
+        shot("history_empty", false) { HistoryScreen({}, {}, {}) }
         choose(0, "Rebar ends")
         listOf("rebar-low.png" to (8 to 15), "rebar-mid.png" to (9 to 2)).forEach { (photo, t) ->
             countPhoto(photo)
-            Demo.history.add(0, Demo.Saved("Rebar ends", "የፌሮ ጫፎች", CountSession.total, t.first, t.second, 0, thumb = CountSession.photo))
+            val thumb = com.countai.app.ui.Marked.render(CountSession.photo!!, 240, square = true).asImageBitmap()
+            Demo.history.add(0, Demo.Saved("Rebar ends", "የፌሮ ጫፎች", CountSession.total, t.first, t.second, 0, thumb = thumb))
         }
-        shot("history_saved", false) { HistoryScreen({}, {}) }
+        shot("history_saved", false) { HistoryScreen({}, {}, {}) }
     }
 
     @Test

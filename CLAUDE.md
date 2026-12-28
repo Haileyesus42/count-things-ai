@@ -2,10 +2,12 @@
 
 - Android app: Kotlin, Jetpack Compose, Material 3, Navigation Compose. minSdk 26, targetSdk 35. Debug app id: `com.countai.app.debug`.
 - Build: `./gradlew assembleDebug`. Screenshot tests: `./gradlew recordPaparazziDebug` / `verifyPaparazziDebug`.
+- The app opens on Welcome the first time (language and job), then always on the live camera (CameraX, `CameraScreen`). Counting, the result and fixing marks are one screen (`ResultScreen`): routes counting, result and fix all show it. Language, job and template are remembered in `data/Prefs.kt`. The debug index is at `countai://screen/debug`.
 - Every screen opens by deep link: `adb shell am start -a android.intent.action.VIEW -d countai://screen/<route>`. Routes: welcome templates camera counting result fix blurry manual history credits. Templates takes `?cat=<0-5>`.
 - The user's phone is usually connected over adb. After a change: build, `adb install -r`, open the changed screen, take a screenshot with `adb exec-out screencap -p > file.png` and look at it. Check `adb logcat` for `FATAL EXCEPTION` in com.countai.app.debug.
 - Every user-facing string goes in `i18n/Strings.kt`, in both `En` and `Am`. Amharic rules: line height 1.6, no all-caps, small text at least 14sp (the `txt()` helper handles this), Western digits, Ethiopian local time.
 - Category templates live in `data/Templates.kt`. Each category starts with Auto, so counting still works without choosing; draw tile icons with `TemplateIcon` shapes, never emoji.
+- Look: dark night ground for camera and photo screens, light for History, picker and Credits; counts in the condensed `num()` style (Barlow Condensed, `NumFont`); buttons over photos use `GlassButton`/`GlassChip`. Keep copy short: no helper lines that restate the screen.
 - Use colours and spacing from `ui/theme/Theme.kt` only. Marks: filled amber = sure, hollow white ring = check me, cross = removed.
 - Counting is real and runs on the phone: `count/` holds the RF-DETR pipeline (`Detector.kt`: prep, decode, tiling, model registry; `OrtEngine.kt`: ONNX Runtime; `Session.kt`: photo in, detections and corrections out). Models live in `assets/models/`; `Models.byTemplate` says which model and classes count each template. A template with no model shows "Can't count X yet", never a made-up number.
 - Shipped model: the user's RF-DETR Base rebar model (int8, `rebar-rfdetr-base-int8.onnx`), for Construction → Rebar ends and Auto in Construction. Every other template has no model yet and says so. Accuracy and limits are in training/README.md.

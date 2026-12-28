@@ -31,7 +31,7 @@ data class CountColors(
 val LightTokens = CountColors(
     primary = Color(0xFFFFB020),
     onPrimary = Color(0xFF16181C),
-    background = Color(0xFFF6F5F1),
+    background = Color(0xFFF4F1EA),
     surface = Color(0xFFFFFFFF),
     surfaceRaised = Color(0xFFFFF4DA),
     text = Color(0xFF16181C),
@@ -48,8 +48,8 @@ val LightTokens = CountColors(
 val DarkTokens = CountColors(
     primary = Color(0xFFFFB020),
     onPrimary = Color(0xFF16181C),
-    background = Color(0xFF0E0F11),
-    surface = Color(0xFF1A1C20),
+    background = Color(0xFF0C0D0F),
+    surface = Color(0xFF16181C),
     surfaceRaised = Color(0xFF24272C),
     text = Color(0xFFF4F4F1),
     textSecondary = Color(0xFFA6ABB3),
@@ -76,6 +76,17 @@ object Radius {
     val medium = 14.dp
     val large = 24.dp
 }
+
+/** Condensed type for counts: the number is the product. */
+val NumFont = androidx.compose.ui.text.font.FontFamily(
+    androidx.compose.ui.text.font.Font(com.countai.app.R.font.barlow_condensed_bold, androidx.compose.ui.text.font.FontWeight.Bold),
+    androidx.compose.ui.text.font.Font(com.countai.app.R.font.barlow_condensed_extrabold, androidx.compose.ui.text.font.FontWeight.ExtraBold),
+)
+
+/** Night ground for the camera and photo screens, and the glass behind buttons laid over a photo. */
+val Night = Color(0xFF0C0D0F)
+val Glass = Color(0xC716181C)
+val GlassLine = Color(0xFF34373E)
 
 /** Minimum touch target from the design brief. */
 val TouchTarget = 48.dp

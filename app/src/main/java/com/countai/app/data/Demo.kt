@@ -21,6 +21,9 @@ object Demo {
     /** Saved counts, newest first. Empty until the user saves one. */
     val history = mutableStateListOf<Saved>()
 
+    /** The count just saved, shown briefly on the camera. */
+    val lastSaved = androidx.compose.runtime.mutableStateOf<Int?>(null)
+
     /** Debug credits: buying adds locally, no payment is made. */
     val credits = mutableIntStateOf(18)
 }
