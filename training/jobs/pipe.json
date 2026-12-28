@@ -4,6 +4,6 @@
   "roboflow_workspace": "objcounter",
   "roboflow_project": "object-counter-uxmrk",
   "roboflow_version": 2,
-  "epochs": 50,
+  "epochs": 15,
   "classes": {"pipe": ["0"]}
 }

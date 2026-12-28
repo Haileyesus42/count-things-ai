@@ -9,7 +9,7 @@ Each job trains an RF-DETR model on a Roboflow dataset, using a Kaggle GPU. It t
 
 ## Dataset check (December 2026)
 
-- **round pipes** (objcounter / object-counter-uxmrk v2, CC BY 4.0): 5,078 real photos of pipe stacks (PVC, steel, corrugated, clay), ~236,000 pipe-end labels in one class `0`, no duplicates. Test split: 398 photos, median 22 pipes, max 873, 3 over 300. Its training photos are tripled by Roboflow augmentation; test and valid are not.
+- **round pipes** (objcounter / object-counter-uxmrk v2, CC BY 4.0): 5,078 real photos of pipe stacks (PVC, steel, corrugated, clay), ~236,000 pipe-end labels in one class `0`, no duplicates. Test split: 398 photos, median 22 pipes, max 873, 3 over 300. Its training photos are tripled by Roboflow augmentation (11,838 in all); test and valid are not. So the job runs 15 epochs, about 45 passes over each real photo and ~6 h on Kaggle's two T4s: 50 epochs would pass Kaggle's 12-hour limit and save nothing.
 - **square and rectangular tubes** (the user's fork countai-l1uok / pipe-counting-4rbib-mdgl6 v1 of hiral / pipe-counting-4rbib): ~800 labelled video frames from one steel yard, by size (`S 50 50 1.5`, `R 80 40 1.2`...), no duplicates. Its other 8,672 photos are round pipes whose labels were lost, so they count as empty; and every frame comes from a few videos, so test photos look like training ones. Treat its accuracy as optimistic.
 
 ## Pipe and tube jobs
