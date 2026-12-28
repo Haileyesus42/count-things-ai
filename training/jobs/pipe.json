@@ -1,9 +1,9 @@
 {
   "template": "pipes",
   "category": "construction",
-  "roboflow_workspace": "YOUR-WORKSPACE",
-  "roboflow_project": "YOUR-FORK-OF-pipe-counting-4rbib",
-  "roboflow_version": 1,
+  "roboflow_workspace": "objcounter",
+  "roboflow_project": "object-counter-uxmrk",
+  "roboflow_version": 2,
   "epochs": 50,
-  "classes": {"pipe": ["circle"]}
+  "classes": {"pipe": ["0"]}
 }

@@ -9,15 +9,18 @@ Each job trains an RF-DETR model on a Roboflow dataset, using a Kaggle GPU. It t
 
 ## Dataset check (December 2026)
 
-- **pipe** (hiral / pipe-counting-4rbib): the project has ~560,000 labels (366,844 round "circle", plus square "S w h t" and rectangular "R w h t" tubes by size), but its only published version, v1, was generated before labelling and has **0 labels**. Fork the project into your own Roboflow workspace, generate a new version, and put its workspace, project and version into the jobs below.
+- **round pipes** (objcounter / object-counter-uxmrk v2, CC BY 4.0): 5,078 real photos of pipe stacks (PVC, steel, corrugated, clay), ~236,000 pipe-end labels in one class `0`, no duplicates. Test split: 398 photos, median 22 pipes, max 873, 3 over 300. Its training photos are tripled by Roboflow augmentation; test and valid are not.
+- **square and rectangular tubes** (the user's fork countai-l1uok / pipe-counting-4rbib-mdgl6 v1 of hiral / pipe-counting-4rbib): ~800 labelled video frames from one steel yard, by size (`S 50 50 1.5`, `R 80 40 1.2`...), no duplicates. Its other 8,672 photos are round pipes whose labels were lost, so they count as empty; and every frame comes from a few videos, so test photos look like training ones. Treat its accuracy as optimistic.
 
-## Pipe and tube jobs (same forked dataset)
+## Pipe and tube jobs
 
 | Job | Template | Classes trained |
 |---|---|---|
-| `pipe` | Pipes | round only (`circle`) |
-| `tube` | Square and rectangular tubes | every `S` and `R` size, merged as one |
-| `mixed` | Mixed stock | `round`, `square`, `rectangular`, counted separately |
+| `pipe` | Pipes | round pipes, from object-counter-uxmrk |
+| `tube` | Square and rectangular tubes | every `S` and `R` size from the fork, merged as one |
+| `mixed` | Tubes by shape | `square` and `rectangular` from the fork, counted apart |
+
+Counting round, square and rectangular from one photo needs one dataset that labels all three; until then the app can run the pipe and tube models on the same photo.
 
 The `classes` field of a job maps the class names to train to the dataset's label names; anything not listed is dropped.
 - **rebar** (depo-rwawy / rebar-bixqx v6): 2,103 labelled photos, but **half its boxes are exact duplicates** (some bars labelled 2-4 times). Real counts: median 147 bars per test photo, at most 397; 2 of 210 test photos exceed RF-DETR's 300 per pass. `train.py` now removes the duplicates before training.
