@@ -8,3 +8,4 @@ local.properties
 .kotlin/
 model/
 *.pth
+__pycache__/
