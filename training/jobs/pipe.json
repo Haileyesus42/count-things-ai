@@ -1,0 +1,8 @@
+{
+  "template": "pipes",
+  "category": "construction",
+  "roboflow_workspace": "hiral",
+  "roboflow_project": "pipe-counting-4rbib",
+  "roboflow_version": 1,
+  "epochs": 50
+}

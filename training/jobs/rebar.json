@@ -1,0 +1,8 @@
+{
+  "template": "rebar_ends",
+  "category": "construction",
+  "roboflow_workspace": "depo-rwawy",
+  "roboflow_project": "rebar-bixqx",
+  "roboflow_version": 6,
+  "epochs": 50
+}

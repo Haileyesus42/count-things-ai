@@ -6,3 +6,5 @@ local.properties
 *.iml
 *.apk
 .kotlin/
+model/
+*.pth
