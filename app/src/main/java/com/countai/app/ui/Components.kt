@@ -32,6 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,7 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.countai.app.data.Demo
+import com.countai.app.count.CountSession
 import com.countai.app.i18n.Lang
 import com.countai.app.i18n.Str
 import com.countai.app.ui.theme.CountTheme
@@ -175,53 +182,62 @@ fun DrawScope.drawMark(center: Offset, scale: Float, sure: Boolean, removed: Boo
     }
 }
 
-/** Simulated photo of a rebar bundle: steel ends on a dark background. */
-fun DrawScope.drawBundlePhoto(cx: Float, cy: Float, scale: Float) {
-    drawCircle(Color(0xFF2A2D31), 150f * scale, Offset(cx, cy))
-    Demo.bundle.forEach { p ->
-        val c = Offset(cx + p.x * scale, cy + p.y * scale)
-        drawCircle(Color(0xFF5B5F66), 13f * scale, c)
-        drawCircle(Color(0xFF7D828A), 9f * scale, c)
-        drawCircle(Color(0xFF474A50), 4f * scale, c)
-    }
+/** Where the photo sits inside a box of [w]×[h]: fit-centre. */
+private data class Fit(val scale: Float, val ox: Float, val oy: Float) {
+    fun toScreen(p: Offset) = Offset(ox + p.x * scale, oy + p.y * scale)
+    fun toPhoto(p: Offset) = Offset((p.x - ox) / scale, (p.y - oy) / scale)
 }
 
+private fun fit(img: ImageBitmap, w: Float, h: Float): Fit {
+    val sc = minOf(w / img.width, h / img.height)
+    return Fit(sc, (w - img.width * sc) / 2f, (h - img.height * sc) / 2f)
+}
+
+/**
+ * The real photo being counted, fit to the box, with the model's marks on it.
+ * [onTap] gets the tap in photo pixels, and how many photo pixels one screen pixel covers.
+ */
 @Composable
-fun BundleView(
+fun PhotoView(
     modifier: Modifier,
     showMarks: Boolean,
-    removed: Set<Int> = emptySet(),
-    extra: List<Offset> = emptyList(),
-    blur: Boolean = false,
     description: String,
+    manual: List<Offset> = emptyList(),
+    dim: Boolean = false,
+    onTap: ((photo: Offset, photoPxPerScreenPx: Float) -> Unit)? = null,
 ) {
     val c = CountTheme.c
-    Canvas(modifier.semantics { contentDescription = description }) {
-        val scale = size.width / 390f
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        if (blur) {
-            for (i in 0..3) {
-                drawContext.canvas.save()
-                drawContext.canvas.translate(i * 4f * scale, i * 2f * scale)
-                drawBundlePhoto(cx, cy, scale)
-                drawContext.canvas.restore()
+    val img = CountSession.photo
+    val tap = if (onTap != null && img != null) {
+        Modifier.pointerInput(img) {
+            detectTapGestures { pos ->
+                val f = fit(img, size.width.toFloat(), size.height.toFloat())
+                val p = f.toPhoto(pos)
+                if (p.x in 0f..img.width.toFloat() && p.y in 0f..img.height.toFloat()) onTap(p, 1f / f.scale)
             }
-            drawRect(Color(0x660E0F11))
-        } else {
-            drawBundlePhoto(cx, cy, scale)
         }
+    } else Modifier
+    Canvas(modifier.background(Color.Black).semantics { contentDescription = description }.then(tap)) {
+        if (img == null) return@Canvas
+        val f = fit(img, size.width, size.height)
+        drawImage(
+            img,
+            dstOffset = IntOffset(f.ox.roundToInt(), f.oy.roundToInt()),
+            dstSize = IntSize((img.width * f.scale).roundToInt(), (img.height * f.scale).roundToInt()),
+            filterQuality = FilterQuality.Medium,
+        )
+        if (dim) drawRect(Color(0x880E0F11))
+        val minR = 3.dp.toPx()
+        val maxR = 11.dp.toPx()
+        val handR = 9.dp.toPx()
         if (showMarks) {
-            Demo.bundle.forEachIndexed { i, p ->
-                drawMark(
-                    Offset(cx + p.x * scale, cy + p.y * scale), scale,
-                    sure = i !in Demo.unsure, removed = i in removed, amber = c.primary, ring = Color.White,
-                )
+            CountSession.dets.forEachIndexed { i, d ->
+                val r = (minOf(d.w, d.h) * f.scale * 0.28f).coerceIn(minR, maxR)
+                drawMark(f.toScreen(Offset(d.x, d.y)), r / 9f, sure = !CountSession.unsure(i), removed = i in CountSession.removed, amber = c.primary, ring = Color.White)
             }
+            CountSession.added.forEach { drawMark(f.toScreen(it), handR / 9f, true, false, c.primary, Color.White) }
         }
-        extra.forEach { p ->
-            drawMark(Offset(cx + p.x * scale, cy + p.y * scale), scale, true, false, c.primary, Color.White)
-        }
+        manual.forEach { drawMark(f.toScreen(it), handR / 9f, true, false, c.primary, Color.White) }
     }
 }
 

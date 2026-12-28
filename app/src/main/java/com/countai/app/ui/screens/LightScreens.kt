@@ -129,7 +129,7 @@ fun HistoryScreen(onTab: (Tab) -> Unit, onOpen: () -> Unit) {
                                 Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(enabled = !h.waiting, onClick = onOpen).padding(Space.m),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Thumb()
+                                Thumb(h.thumb)
                                 Spacer(Modifier.width(Space.m))
                                 Column(Modifier.weight(1f)) {
                                     Text(if (s.lang == Lang.AM) h.labelAm else h.label, style = txt(15, FontWeight.SemiBold))
@@ -151,11 +151,14 @@ fun HistoryScreen(onTab: (Tab) -> Unit, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun Thumb() {
-    val amber = CountTheme.c.primary
-    Canvas(Modifier.size(48.dp).clip(RoundedCornerShape(Radius.small)).background(Color(0xFF24272C)).aspectRatio(1f)) {
-        val sc = size.width / 330f
-        Demo.bundle.forEach { p -> drawCircle(amber, 8f * sc, Offset(size.width / 2 + p.x * sc, size.height / 2 + p.y * sc)) }
+private fun Thumb(img: androidx.compose.ui.graphics.ImageBitmap?) {
+    Box(Modifier.size(48.dp).clip(RoundedCornerShape(Radius.small)).background(Color(0xFF24272C))) {
+        if (img != null) {
+            androidx.compose.foundation.Image(
+                img, contentDescription = null, modifier = Modifier.fillMaxSize(),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            )
+        }
     }
 }
 

@@ -8,6 +8,8 @@ enum class Shape { ENDS, RINGS, BLOCKS, SHEETS, SACKS, OVALS, BIRDS, PILLS, BOXE
 
 data class Template(val en: String, val am: String, val shape: Shape) {
     fun name(lang: Lang) = if (lang == Lang.AM) am else en
+    /** Stable id for models and saved counts: "Rebar ends" -> "rebar_ends". */
+    val key: String get() = en.lowercase().replace(Regex("[^a-z]+"), "_").trim('_')
 }
 
 /**
@@ -84,12 +86,4 @@ object Templates {
 
     val selected: Template get() = byCategory.getOrElse(category.intValue) { byCategory[0] }.getOrElse(template.intValue) { auto }
 
-    /** What the result says was counted. With Auto, the demo AI "finds" rebar ends. */
-    fun countedName(lang: Lang): String {
-        val t = selected
-        return if (t.shape == Shape.AUTO) byCategory[0][1].name(lang) else t.name(lang)
-    }
-
-    /** The same name for use inside a sentence ("AI found: rebar ends"). */
-    fun countedInline(lang: Lang): String = countedName(lang).let { if (lang == Lang.EN) it.lowercase() else it }
 }

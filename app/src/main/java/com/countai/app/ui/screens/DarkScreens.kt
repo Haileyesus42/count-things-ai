@@ -63,7 +63,14 @@ import androidx.compose.ui.unit.dp
 import com.countai.app.data.Demo
 import com.countai.app.data.Templates
 import com.countai.app.i18n.Str
-import com.countai.app.ui.BundleView
+import com.countai.app.ui.PhotoView
+import com.countai.app.count.CountSession
+import com.countai.app.count.CountSession.Status
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.style.TextAlign
 import com.countai.app.ui.Pill
 import com.countai.app.ui.PrimaryButton
 import com.countai.app.ui.SecondaryButton
@@ -72,7 +79,6 @@ import com.countai.app.ui.theme.Radius
 import com.countai.app.ui.theme.Space
 import com.countai.app.ui.theme.TouchTarget
 import com.countai.app.ui.txt
-import kotlinx.coroutines.delay
 import kotlin.math.hypot
 
 @Composable
@@ -87,9 +93,29 @@ private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+
+/** A small "picture" pictogram for the gallery button. */
 @Composable
-fun CameraScreen(onShoot: () -> Unit, onBlurry: () -> Unit, onManual: () -> Unit, onHistory: () -> Unit, onCredits: () -> Unit, onTemplates: () -> Unit) {
+private fun GalleryIcon(tint: Color) {
+    Canvas(Modifier.size(26.dp)) {
+        val w = size.width
+        val st = 2.dp.toPx()
+        drawRoundRect(tint, cornerRadius = CornerRadius(4.dp.toPx()), style = Stroke(st), topLeft = Offset(st / 2, st / 2), size = Size(w - st, w - st))
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.18f, w * 0.78f); lineTo(w * 0.42f, w * 0.48f); lineTo(w * 0.58f, w * 0.66f)
+            lineTo(w * 0.68f, w * 0.54f); lineTo(w * 0.84f, w * 0.78f); close()
+        }
+        drawPath(path, tint)
+        drawCircle(tint, w * 0.08f, Offset(w * 0.68f, w * 0.3f))
+    }
+}
+
+/**
+ * Start of a count. The shutter opens the phone's camera; the gallery button picks a saved photo.
+ * Either way the photo is counted on this phone.
+ */
+@Composable
+fun CameraScreen(onShoot: () -> Unit, onGallery: () -> Unit, onManual: () -> Unit, onHistory: () -> Unit, onCredits: () -> Unit, onTemplates: () -> Unit) {
     val c = CountTheme.c
     val s = Str.s
     DarkFrame {
@@ -105,12 +131,14 @@ fun CameraScreen(onShoot: () -> Unit, onBlurry: () -> Unit, onManual: () -> Unit
                 Spacer(Modifier.weight(1f))
                 RoundIcon(Icons.Filled.List, s.history, onHistory)
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                BundleView(Modifier.fillMaxSize(), showMarks = false, description = "Camera preview (simulated rebar bundle)")
-                Column(Modifier.align(Alignment.BottomStart).padding(Space.m), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Pill("✓ ${s.sharp}", bg = Color(0xCC1E7A4C))
-                    Pill("✓ ${s.closeEnough}", bg = Color(0xCC1E7A4C))
-                    Pill("! ${s.shootStraight}", bg = Color(0xCC8A5A00))
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                if (CountSession.photo != null) {
+                    PhotoView(Modifier.fillMaxSize(), showMarks = false, dim = true, description = "Last photo")
+                }
+                Column(Modifier.padding(Space.xl), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(s.tapOnce, style = txt(20, FontWeight.Bold), textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(Space.s))
+                    Text(s.cameraHint, style = txt(15, color = c.textSecondary), textAlign = TextAlign.Center)
                 }
             }
             Column(Modifier.fillMaxWidth().background(c.surface).padding(Space.l), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -127,20 +155,18 @@ fun CameraScreen(onShoot: () -> Unit, onBlurry: () -> Unit, onManual: () -> Unit
                 }
                 Spacer(Modifier.height(Space.l))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(Radius.small)).background(c.surfaceRaised).semantics { contentDescription = "Upload from gallery" })
+                    Box(
+                        Modifier.size(TouchTarget + 8.dp).clip(RoundedCornerShape(Radius.small)).background(c.surfaceRaised)
+                            .clickable(role = Role.Button, onClick = onGallery).semantics { contentDescription = s.fromGallery },
+                        contentAlignment = Alignment.Center,
+                    ) { GalleryIcon(c.text) }
                     Box(
                         Modifier.size(76.dp).clip(CircleShape).border(4.dp, Color.White, CircleShape).padding(6.dp).clip(CircleShape)
-                            .background(c.primary)
-                            .combinedClickable(onClick = onShoot, onLongClick = onBlurry, role = Role.Button)
-                            .semantics { contentDescription = "Take photo and count" },
+                            .background(c.primary).clickable(role = Role.Button, onClick = onShoot)
+                            .semantics { contentDescription = s.takePhoto },
                     )
-                    Box(Modifier.size(52.dp).clip(CircleShape).background(c.surfaceRaised), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Add, contentDescription = "Add more photos to this count", tint = c.text)
-                    }
+                    Spacer(Modifier.size(TouchTarget + 8.dp))
                 }
-                Spacer(Modifier.height(Space.m))
-                Text(s.tapOnce, style = txt(13, color = c.textSecondary))
-                Text("Debug: long-press the shutter to simulate a blurry photo", style = txt(11, color = c.warning))
             }
         }
     }
@@ -150,104 +176,133 @@ fun CameraScreen(onShoot: () -> Unit, onBlurry: () -> Unit, onManual: () -> Unit
 fun CountingScreen(onDone: () -> Unit, onCancel: () -> Unit) {
     val c = CountTheme.c
     val s = Str.s
-    var step by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        Demo.resetCorrections()
-        repeat(4) { delay(700); step = it + 1 }
-        delay(400)
-        onDone()
-    }
+    val status = CountSession.status
+    LaunchedEffect(status) { if (status != Status.RUNNING && status != Status.IDLE) onDone() }
+    val step = CountSession.step
     DarkFrame {
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                BundleView(Modifier.fillMaxSize(), showMarks = step >= 3, description = "Photo being counted")
-                Box(Modifier.fillMaxSize().background(Color(0x880E0F11)))
-            }
+            PhotoView(Modifier.weight(1f).fillMaxWidth(), showMarks = false, dim = true, description = "Photo being counted")
             Column(Modifier.fillMaxWidth().background(c.surface).padding(Space.xl)) {
-                Text(s.counting, style = txt(22, FontWeight.Bold), modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
+                Text(if (status == Status.IDLE) s.noPhotoYet else s.counting, style = txt(22, FontWeight.Bold), modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
                 Spacer(Modifier.height(Space.m))
-                LinearProgressIndicator(progress = { step / 4f }, modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.divider)
+                LinearProgressIndicator(progress = { (step + 1) / 4f }, modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.divider)
                 Spacer(Modifier.height(Space.l))
-                listOf(s.stepCheck, s.stepWhat(Templates.countedInline(s.lang)), s.stepCount, s.stepMerge).forEachIndexed { i, label ->
+                listOf(s.stepLoad, s.stepWhat(if (CountSession.counted == null) "…" else countedLabel()), s.stepCount).forEachIndexed { i, label ->
+                    val done = i < step || status != Status.RUNNING && status != Status.IDLE
                     Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            Modifier.size(20.dp).clip(CircleShape).background(if (i < step) c.success else c.divider),
+                            Modifier.size(20.dp).clip(CircleShape).background(if (done) c.success else c.divider),
                             contentAlignment = Alignment.Center,
-                        ) { if (i < step) Icon(Icons.Filled.Check, null, tint = c.background, modifier = Modifier.size(14.dp)) }
+                        ) { if (done) Icon(Icons.Filled.Check, null, tint = c.background, modifier = Modifier.size(14.dp)) }
                         Spacer(Modifier.width(Space.m))
-                        Text(label, style = txt(15, color = if (i < step) c.text else c.textSecondary))
+                        Text(label, style = txt(15, color = if (done) c.text else c.textSecondary))
                     }
                 }
                 Spacer(Modifier.height(Space.m))
                 Text(s.countingNote, style = txt(13, color = c.textSecondary))
                 Spacer(Modifier.height(Space.l))
-                SecondaryButton(s.cancel, Modifier.fillMaxWidth(), onClick = onCancel)
+                SecondaryButton(s.cancel, Modifier.fillMaxWidth()) { CountSession.cancel(); onCancel() }
+            }
+        }
+    }
+}
+
+/** Name of what was counted, lower case inline in English. */
+@Composable
+private fun countedLabel(): String {
+    val s = Str.s
+    val t = CountSession.counted ?: Templates.selected
+    if (t == Templates.auto) return s.items
+    return if (s.lang == com.countai.app.i18n.Lang.EN) t.en.lowercase() else t.am
+}
+
+@Composable
+fun ResultScreen(onBack: () -> Unit, onFix: () -> Unit, onPickOther: () -> Unit, onManual: () -> Unit, onRetake: () -> Unit, onSave: () -> Unit) {
+    val c = CountTheme.c
+    val s = Str.s
+    val status = CountSession.status
+    val label = countedLabel()
+    DarkFrame {
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
+                RoundIcon(Icons.AutoMirrored.Filled.ArrowBack, s.back, onBack)
+                Spacer(Modifier.width(Space.s))
+                if (status == Status.DONE) Pill(s.aiFound(label), dot = c.primary)
+            }
+            PhotoView(
+                Modifier.fillMaxWidth().weight(1f), showMarks = status == Status.DONE,
+                description = if (status == Status.DONE) "${CountSession.total} $label marked on the photo" else "Your photo",
+            )
+            Column(Modifier.fillMaxWidth().background(c.surface).verticalScroll(rememberScrollState()).padding(Space.l)) {
+                when (status) {
+                    Status.DONE -> DoneBody(label, onFix, onPickOther, onSave)
+                    Status.NO_MODEL -> Problem(s.noModelTitle(label), s.noModelBody, s.countByHand, onManual, s.pickOther, onPickOther)
+                    Status.NOTHING_FOUND -> Problem(s.nothingTitle(label), s.nothingBody, s.retakeShort, onRetake, s.pickOther, onPickOther)
+                    Status.ERROR -> Problem(s.cantOpen, CountSession.error ?: "", s.retakeShort, onRetake, s.countByHand, onManual)
+                    else -> Problem(s.noPhotoYet, "", s.retakeShort, onRetake, s.pickOther, onPickOther)
+                }
             }
         }
     }
 }
 
 @Composable
-fun ResultScreen(onBack: () -> Unit, onFix: () -> Unit, onRecount: () -> Unit, onSave: () -> Unit) {
+private fun DoneBody(label: String, onFix: () -> Unit, onPickOther: () -> Unit, onSave: () -> Unit) {
     val c = CountTheme.c
     val s = Str.s
-    DarkFrame {
-        Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
-                RoundIcon(Icons.AutoMirrored.Filled.ArrowBack, s.back, onBack)
-                Spacer(Modifier.width(Space.s))
-                Pill(s.aiFound(Templates.countedInline(s.lang)), dot = c.primary)
-                Spacer(Modifier.weight(1f))
-                RoundIcon(Icons.Filled.Share, "Share result") {}
-            }
-            BundleView(
-                Modifier.fillMaxWidth().weight(1f), showMarks = true,
-                removed = Demo.removed.toSet(), extra = Demo.added.toList(),
-                description = "${Demo.total} ${Templates.countedInline(s.lang)} marked on the photo",
-            )
-            Column(
-                Modifier.fillMaxWidth().background(c.surface).verticalScroll(rememberScrollState()).padding(Space.l),
-            ) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(Demo.total.toString(), style = txt(56, FontWeight.Bold), modifier = Modifier.semantics { heading() })
-                    Spacer(Modifier.width(Space.s))
-                    Column(Modifier.padding(bottom = 10.dp)) {
-                        Text(Templates.countedInline(s.lang), style = txt(16, color = c.textSecondary))
-                        Text("● ${s.highConfidence}", style = txt(13, FontWeight.SemiBold, c.success))
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(top = Space.s).clip(RoundedCornerShape(Radius.small)).background(c.surfaceRaised)
-                        .clickable(role = Role.Button, onClick = onFix).heightIn(min = TouchTarget).padding(horizontal = Space.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(14.dp).border(2.dp, Color.White, CircleShape))
-                    Spacer(Modifier.width(Space.s))
-                    Text(s.marksToCheck(Demo.unsure.size), style = txt(14), modifier = Modifier.weight(1f))
-                    Text(s.check, style = txt(14, FontWeight.Bold, c.primary))
-                }
-                Row(
-                    Modifier.padding(top = Space.s).clip(RoundedCornerShape(50)).border(1.dp, c.divider, RoundedCornerShape(50))
-                        .clickable(role = Role.Button, onClick = onRecount).heightIn(min = TouchTarget).padding(horizontal = Space.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Refresh, null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(s.wrongThing, style = txt(14, color = c.textSecondary))
-                }
-                Row(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    Pill("${Templates.countedName(s.lang)} · ${Demo.total}", bg = c.surfaceRaised, fg = c.text)
-                    Pill(s.bundles, bg = c.surfaceRaised, fg = c.textSecondary)
-                }
-                Spacer(Modifier.height(Space.l))
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    SecondaryButton(s.fixMarks, Modifier.weight(1f), onClick = onFix)
-                    PrimaryButton(s.saveCount, Modifier.weight(1.4f), onClick = onSave)
-                }
-                Spacer(Modifier.height(Space.s))
-                Text(s.countedIn, style = txt(12, color = c.textSecondary))
-            }
+    val unsure = CountSession.unsureCount
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(CountSession.total.toString(), style = txt(56, FontWeight.Bold), modifier = Modifier.semantics { heading() })
+        Spacer(Modifier.width(Space.s))
+        Column(Modifier.padding(bottom = 10.dp)) {
+            Text(label, style = txt(16, color = c.textSecondary))
+            if (unsure == 0) Text("● ${s.allSure}", style = txt(13, FontWeight.SemiBold, c.success))
         }
+    }
+    if (unsure > 0) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = Space.s).clip(RoundedCornerShape(Radius.small)).background(c.surfaceRaised)
+                .clickable(role = Role.Button, onClick = onFix).heightIn(min = TouchTarget).padding(horizontal = Space.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(14.dp).border(2.dp, Color.White, CircleShape))
+            Spacer(Modifier.width(Space.s))
+            Text(s.marksToCheck(unsure), style = txt(14), modifier = Modifier.weight(1f))
+            Text(s.check, style = txt(14, FontWeight.Bold, c.primary))
+        }
+    }
+    Row(
+        Modifier.padding(top = Space.s).clip(RoundedCornerShape(50)).border(1.dp, c.divider, RoundedCornerShape(50))
+            .clickable(role = Role.Button, onClick = onPickOther).heightIn(min = TouchTarget).padding(horizontal = Space.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.Refresh, null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(s.wrongThing, style = txt(14, color = c.textSecondary))
+    }
+    Spacer(Modifier.height(Space.l))
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        SecondaryButton(s.fixMarks, Modifier.weight(1f), onClick = onFix)
+        PrimaryButton(s.saveCount, Modifier.weight(1.4f), onClick = onSave)
+    }
+    Spacer(Modifier.height(Space.s))
+    Text(s.countedOnPhone(CountSession.millis), style = txt(12, color = c.textSecondary))
+}
+
+@Composable
+private fun Problem(title: String, body: String, first: String, onFirst: () -> Unit, second: String, onSecond: () -> Unit) {
+    val c = CountTheme.c
+    Icon(Icons.Filled.Warning, null, tint = c.warning, modifier = Modifier.size(28.dp))
+    Spacer(Modifier.height(Space.s))
+    Text(title, style = txt(22, FontWeight.Bold), modifier = Modifier.semantics { heading() })
+    if (body.isNotEmpty()) {
+        Spacer(Modifier.height(Space.s))
+        Text(body, style = txt(15, color = c.textSecondary))
+    }
+    Spacer(Modifier.height(Space.l))
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        SecondaryButton(second, Modifier.weight(1f), onClick = onSecond)
+        PrimaryButton(first, Modifier.weight(1.2f), onClick = onFirst)
     }
 }
 
@@ -255,7 +310,7 @@ fun ResultScreen(onBack: () -> Unit, onFix: () -> Unit, onRecount: () -> Unit, o
 fun FixScreen(onDone: () -> Unit) {
     val c = CountTheme.c
     val s = Str.s
-    // Undo stack: positive = removed index, negative = added (by order).
+    // Undo stack: index >= 0 = toggled a model mark, -1 = added a mark.
     val undo = remember { mutableStateListOf<Int>() }
     DarkFrame {
         Column(Modifier.fillMaxSize()) {
@@ -264,36 +319,36 @@ fun FixScreen(onDone: () -> Unit) {
                 Spacer(Modifier.width(Space.m))
                 Column(Modifier.weight(1f)) {
                     Text(s.fixTitle, style = txt(17, FontWeight.SemiBold))
-                    Text("${Demo.total} · ${s.removed(Demo.removed.size)}", style = txt(13, color = c.textSecondary),
+                    Text("${CountSession.total} · ${s.removed(CountSession.removed.size)}", style = txt(13, color = c.textSecondary),
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
-            BundleView(
-                Modifier.fillMaxWidth().weight(1f).pointerInput(Unit) {
-                    detectTapGestures { pos ->
-                        val sc = size.width / 390f
-                        val cx = size.width / 2f
-                        val cy = size.height / 2f
-                        val local = Offset((pos.x - cx) / sc, (pos.y - cy) / sc)
-                        val hit = Demo.bundle.indices.minByOrNull { hypot(Demo.bundle[it].x - local.x, Demo.bundle[it].y - local.y) }
-                        val near = hit != null && hypot(Demo.bundle[hit].x - local.x, Demo.bundle[hit].y - local.y) < 14f
-                        if (near && hit != null) {
-                            if (hit in Demo.removed) Demo.removed.remove(hit) else { Demo.removed.add(hit); undo.add(hit) }
-                        } else {
-                            Demo.added.add(local); undo.add(-Demo.added.size)
-                        }
-                    }
-                },
-                showMarks = true, removed = Demo.removed.toSet(), extra = Demo.added.toList(),
+            PhotoView(
+                Modifier.fillMaxWidth().weight(1f), showMarks = true,
                 description = "Photo with marks. Tap a mark to remove it, tap empty space to add one.",
-            )
+            ) { p, perPx ->
+                val dets = CountSession.dets
+                val hit = dets.indices.minByOrNull { hypot(dets[it].x - p.x, dets[it].y - p.y) }
+                val near = hit != null && hypot(dets[hit].x - p.x, dets[hit].y - p.y) < maxOf(minOf(dets[hit].w, dets[hit].h) / 2f, 16f * perPx)
+                val addedHit = CountSession.added.indexOfFirst { hypot(it.x - p.x, it.y - p.y) < 16f * perPx }
+                when {
+                    addedHit >= 0 -> CountSession.added.removeAt(addedHit)
+                    near && hit != null -> {
+                        if (hit in CountSession.removed) CountSession.removed.remove(hit) else CountSession.removed.add(hit)
+                        undo.add(hit)
+                    }
+                    else -> { CountSession.added.add(p); undo.add(-1) }
+                }
+            }
             Column(Modifier.fillMaxWidth().background(c.surface).padding(Space.l)) {
                 Text(s.fixHint, style = txt(14, color = c.textSecondary))
                 Spacer(Modifier.height(Space.m))
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     SecondaryButton(s.undo, Modifier.weight(1f)) {
                         val last = undo.removeLastOrNull() ?: return@SecondaryButton
-                        if (last >= 0) Demo.removed.remove(last) else if (Demo.added.isNotEmpty()) Demo.added.removeAt(Demo.added.lastIndex)
+                        if (last >= 0) {
+                            if (last in CountSession.removed) CountSession.removed.remove(last) else CountSession.removed.add(last)
+                        } else if (CountSession.added.isNotEmpty()) CountSession.added.removeAt(CountSession.added.lastIndex)
                     }
                     PrimaryButton(s.done, Modifier.weight(1.4f), onClick = onDone)
                 }
@@ -309,7 +364,7 @@ fun PoorPhotoScreen(onClose: () -> Unit, onRetake: () -> Unit) {
     DarkFrame {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().weight(0.8f)) {
-                BundleView(Modifier.fillMaxSize(), showMarks = false, blur = true, description = "Blurry photo")
+                PhotoView(Modifier.fillMaxSize(), showMarks = false, dim = true, description = "Your photo")
                 Box(Modifier.padding(Space.m)) { RoundIcon(Icons.Filled.Close, s.back, onClose) }
             }
             Column(Modifier.fillMaxWidth().weight(1f).background(c.surface).verticalScroll(rememberScrollState()).padding(Space.xl)) {
@@ -338,12 +393,12 @@ fun PoorPhotoScreen(onClose: () -> Unit, onRetake: () -> Unit) {
     }
 }
 
+/** Count by tapping each item on the photo. Free, and needs no model. */
 @Composable
-fun ManualScreen(onBack: () -> Unit, onSave: () -> Unit) {
+fun ManualScreen(onBack: () -> Unit, onSave: (Int) -> Unit) {
     val c = CountTheme.c
     val s = Str.s
     val marks = remember { mutableStateListOf<Offset>() }
-    var saved by remember { mutableStateOf(false) }
     DarkFrame {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
@@ -355,28 +410,20 @@ fun ManualScreen(onBack: () -> Unit, onSave: () -> Unit) {
                 }
                 Text(marks.size.toString(), style = txt(34, FontWeight.Bold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
-            BundleView(
-                Modifier.fillMaxWidth().weight(1f).pointerInput(Unit) {
-                    detectTapGestures { pos ->
-                        val sc = size.width / 390f
-                        marks.add(Offset((pos.x - size.width / 2f) / sc, (pos.y - size.height / 2f) / sc))
-                        saved = false
-                    }
-                },
-                showMarks = false, extra = marks.toList(),
-                description = "Photo. Tap each item to count it.",
-            )
-            // Manual marks are drawn as "extra" marks, so they show even with AI marks hidden.
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                if (CountSession.photo == null) Text(s.noPhotoYet, style = txt(15, color = c.textSecondary))
+                PhotoView(
+                    Modifier.fillMaxSize(), showMarks = false, manual = marks.toList(),
+                    description = "Photo. Tap each item to count it.",
+                ) { p, perPx ->
+                    val hit = marks.indexOfFirst { hypot(it.x - p.x, it.y - p.y) < 16f * perPx }
+                    if (hit >= 0) marks.removeAt(hit) else marks.add(p)
+                }
+            }
             Row(Modifier.fillMaxWidth().background(c.surface).padding(Space.l), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 SecondaryButton(s.undo, Modifier.weight(1f)) { if (marks.isNotEmpty()) marks.removeAt(marks.lastIndex) }
                 SecondaryButton(s.clear, Modifier.weight(1f)) { marks.clear() }
-                PrimaryButton(if (saved) "✓" else s.save, Modifier.weight(1.2f)) {
-                    if (marks.isNotEmpty()) {
-                        Demo.history.add(0, Demo.Saved("Manual count", "በእጅ ቆጠራ", marks.size, 10, 2, 0))
-                        saved = true
-                        onSave()
-                    }
-                }
+                PrimaryButton(s.save, Modifier.weight(1.2f)) { if (marks.isNotEmpty()) onSave(marks.size) }
             }
         }
     }
