@@ -31,7 +31,7 @@ log(f"GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NON
 from roboflow import Roboflow
 rf = Roboflow(api_key=ROBOFLOW_API_KEY)
 ds = rf.workspace(ROBOFLOW_WORKSPACE).project(ROBOFLOW_PROJECT).version(ROBOFLOW_VERSION).download(
-    "coco", location="/kaggle/working/data", overwrite=True)
+    "coco", location="/tmp/data", overwrite=True)
 data_dir = ds.location
 
 # Keep only the classes this job counts, renamed and merged as CLASS_MAP says (e.g. all pipe sizes -> "tube").
@@ -147,7 +147,7 @@ except Exception as e:
     log(f"ONNX export failed: {e}")
 
 # Keep the output small: drop the dataset copy and intermediate checkpoints.
-subprocess.run(["rm", "-rf", "/kaggle/working/data"])
+subprocess.run(["rm", "-rf", "/tmp/data"])
 for f in os.listdir(OUT_DIR):
     if f.startswith("checkpoint") and f.endswith(".pth") and f not in ("checkpoint_best_total.pth", "checkpoint.pth"):
         os.remove(os.path.join(OUT_DIR, f))
