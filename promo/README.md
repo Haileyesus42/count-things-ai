@@ -1,16 +1,26 @@
-# Promo video
+# Promo videos
 
-`countai-promo-am.mp4`: 26 s, 1080x1920 (9:16), no sound. For TikTok, Telegram, Facebook/Instagram Reels and WhatsApp Status.
-Amharic captions with English underneath.
+- `countai-promo-en.mp4`: English
+- `countai-promo-am.mp4`: Amharic
 
-Everything in it is real: the rebar photo is from the test split of the Rebar dataset (depo-rwawy, Roboflow Universe,
-CC BY 4.0; the credit is on the end card), the 246 marks are what the app's rebar model found on it, and the phone
-screens are the app's screenshot tests.
+23 s each, 1080x1920 (9:16), 30 fps, no sound. For TikTok, Telegram, Facebook/Instagram Reels and WhatsApp Status.
+Fast cuts on bold colour backgrounds, with the real app screens in the bottom half.
 
-To make it again (needs Node with Playwright and ffmpeg): copy `src/` to a folder with `fonts.css` + `fonts/`
-(Noto Sans Ethiopic and Inter from Google Fonts), the app screenshots it names (result-am.png, fix-am.png,
-history-am.png), `photo.png` (app/src/test/resources/photos/rebar-mid.png) and write `index.html` from
-`promo.html` with `__DETS__` replaced by that photo's `dets` from reference-rebar.json. Then:
+Everything shown is real: the rebar photo is from the test split of the Rebar dataset (depo-rwawy, Roboflow Universe,
+CC BY 4.0; credited on the end card), the 246 marks and the count are what the app's rebar model found on it, and the
+phone screens are the app's screenshot tests rendered at full phone resolution.
 
-    node shoot.js all frames
-    ffmpeg -framerate 30 -i frames/f%04d.png -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart countai-promo-am.mp4
+## Making them again
+
+Needs Node with Playwright and ffmpeg. In a work folder put:
+- `fonts.css` and `fonts/`: Noto Sans Ethiopic and Inter from Google Fonts, saved locally
+- `photo.png`: app/src/test/resources/photos/rebar-mid.png
+- `hi/`: result, fix, history and camera screens for `en` and `am` (`camera-en.png`...), recorded with
+  `Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, useDeviceResolution = true)` in ScreensTest (don't commit that change)
+- `index-en.html` / `index-am.html`: `src/promo.html` with `__L__` set to the language and `__DETS__` set to the
+  `dets` of rebar-mid.png from reference-rebar.json
+
+Then for each language:
+
+    node src/shoot.js all frames index-en.html
+    ffmpeg -framerate 30 -i frames/f%04d.png -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart countai-promo-en.mp4
