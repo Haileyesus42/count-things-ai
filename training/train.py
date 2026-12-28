@@ -40,21 +40,38 @@ for split in ("train", "valid", "test"):
         log(f"{split}: missing")
 
 from rfdetr import RFDETRBase
-model = RFDETRBase()
 os.makedirs(OUT_DIR, exist_ok=True)
-kw = dict(dataset_dir=data_dir, epochs=EPOCHS, batch_size=BATCH_SIZE, grad_accum_steps=GRAD_ACCUM_STEPS,
+n_gpu = torch.cuda.device_count()
+# Per-GPU batch stays BATCH_SIZE; split the accumulation across GPUs so the effective batch stays
+# BATCH_SIZE * GRAD_ACCUM_STEPS (16) whether the machine has one GPU or two.
+accum = max(1, GRAD_ACCUM_STEPS // max(1, n_gpu))
+kw = dict(dataset_dir=data_dir, epochs=EPOCHS, batch_size=BATCH_SIZE, grad_accum_steps=accum,
           lr=LR, output_dir=OUT_DIR)
 if RESUME_FROM:
     kw["resume"] = RESUME_FROM
-log(f"training: {kw}")
+log(f"training on {n_gpu} GPU(s), effective batch {BATCH_SIZE * accum * max(1, n_gpu)}: {kw}")
 t0 = time.time()
-model.train(**kw)
+trained = False
+if n_gpu > 1:
+    # One process per GPU (PyTorch DDP). torchrun sets RANK / WORLD_SIZE / LOCAL_RANK, which RF-DETR reads.
+    worker = "/kaggle/working/ddp_train.py"
+    with open(worker, "w") as f:
+        f.write("import json\nfrom rfdetr import RFDETRBase\n"
+                f"RFDETRBase().train(**json.loads({json.dumps(json.dumps(kw))}))\n")
+    r = subprocess.run(["torchrun", "--standalone", f"--nproc_per_node={n_gpu}", worker])
+    trained = r.returncode == 0
+    if not trained:
+        log(f"multi-GPU training failed (exit {r.returncode}); falling back to one GPU")
+        kw["grad_accum_steps"] = GRAD_ACCUM_STEPS
+if not trained:
+    RFDETRBase().train(**kw)
 log(f"training finished in {(time.time() - t0) / 60:.1f} min")
 
 # Counting accuracy on photos the model never trained on.
 best = os.path.join(OUT_DIR, "checkpoint_best_total.pth")
-if os.path.exists(best):
-    model = RFDETRBase(pretrain_weights=best)
+if not os.path.exists(best):
+    sys.exit(f"no trained checkpoint at {best}: training did not save a model")
+model = RFDETRBase(pretrain_weights=best)
 split = "test" if os.path.exists(os.path.join(data_dir, "test", "_annotations.coco.json")) else "valid"
 ann = json.load(open(os.path.join(data_dir, split, "_annotations.coco.json")))
 truth = {im["id"]: 0 for im in ann["images"]}

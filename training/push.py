@@ -50,9 +50,10 @@ def main() -> None:
         (pathlib.Path(tmp) / "kernel-metadata.json").write_text(json.dumps({
             "id": f"{KAGGLE_USER}/{slug}", "title": slug, "code_file": "train.py", "language": "python",
             "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
+            "machine_shape": "NvidiaTeslaT4",  # GPU T4 x2
             "dataset_sources": [], "competition_sources": [], "kernel_sources": [],
         }, indent=1))
-        subprocess.run(["kaggle", "kernels", "push", "-p", tmp], check=True)
+        subprocess.run(["kaggle", "kernels", "push", "-p", tmp, "--accelerator", "NvidiaTeslaT4"], check=True)
 
     print(f"""
 Started. Training runs on Kaggle; you can close the laptop.
