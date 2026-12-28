@@ -1,0 +1,1500 @@
+{
+ "model": "models/rebar-int8.onnx",
+ "true_max": 397,
+ "pred_at_300": 28,
+ "raw": {
+  "photos": 210,
+  "exact": 43,
+  "within_2pct": 94,
+  "within_2pct_share": 0.448,
+  "mean_abs_error": 43.29,
+  "mean_pct_error": 36.47,
+  "over": 123,
+  "under": 44,
+  "gate_85pct": false
+ },
+ "dedup_iou07": {
+  "photos": 210,
+  "exact": 83,
+  "within_2pct": 162,
+  "within_2pct_share": 0.771,
+  "mean_abs_error": 3.51,
+  "mean_pct_error": 1.61,
+  "over": 43,
+  "under": 84,
+  "gate_85pct": false
+ },
+ "seconds": 64,
+ "rows": [
+  {
+   "image": "rebar_1285_16MM_jpg.rf.09662655a5a82de6951993e2b8f6dc4b.jpg",
+   "true": 173,
+   "pred": 182,
+   "pred_dedup": 182,
+   "scores_lt_07": 22
+  },
+  {
+   "image": "rebar_1258_16MM_jpg.rf.70b0eed1a89d9c8aad71ec585412b49a.jpg",
+   "true": 213,
+   "pred": 237,
+   "pred_dedup": 234,
+   "scores_lt_07": 32
+  },
+  {
+   "image": "rebar_329_28MM_jpg.rf.839283520ab06227a365e0f7e0f1aec5.jpg",
+   "true": 46,
+   "pred": 46,
+   "pred_dedup": 46,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_194_18MM_jpg.rf.e9bf6ee3c510cd6d78c62db995ac9937.jpg",
+   "true": 103,
+   "pred": 102,
+   "pred_dedup": 101,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_647_18MM_jpg.rf.c0b47585cca97f1c88424b71c157829b.jpg",
+   "true": 110,
+   "pred": 287,
+   "pred_dedup": 109,
+   "scores_lt_07": 64
+  },
+  {
+   "image": "rebar_28_16MM_jpg.rf.e5c43b387fca5e8d16cfa9ba37337ed4.jpg",
+   "true": 90,
+   "pred": 177,
+   "pred_dedup": 90,
+   "scores_lt_07": 84
+  },
+  {
+   "image": "rebar_2034_14MM_jpg.rf.5e655fa844fee17de5055aa1b81d8f90.jpg",
+   "true": 228,
+   "pred": 298,
+   "pred_dedup": 228,
+   "scores_lt_07": 70
+  },
+  {
+   "image": "rebar_743_12MM_jpg.rf.6fb6e3ffd648364b856be96d5698062f.jpg",
+   "true": 251,
+   "pred": 247,
+   "pred_dedup": 247,
+   "scores_lt_07": 6
+  },
+  {
+   "image": "rebar_618_14MM_jpg.rf.fa106cee213d4ae3c1532e93bbb81f9f.jpg",
+   "true": 228,
+   "pred": 289,
+   "pred_dedup": 223,
+   "scores_lt_07": 85
+  },
+  {
+   "image": "rebar_162_18MM_jpg.rf.4c99356b5fed85a9ba1158842b2cb6e5.jpg",
+   "true": 144,
+   "pred": 226,
+   "pred_dedup": 143,
+   "scores_lt_07": 82
+  },
+  {
+   "image": "rebar_597_16MM_jpg.rf.79684e170a17e27f61f872918b59c4d4.jpg",
+   "true": 175,
+   "pred": 176,
+   "pred_dedup": 175,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_623_16MM_jpg.rf.62875266dffb6f8d61321f4f39bad365.jpg",
+   "true": 170,
+   "pred": 171,
+   "pred_dedup": 170,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_1524_18MM_jpg.rf.021e34d2842c3f135137cf8bbadf2073.jpg",
+   "true": 105,
+   "pred": 104,
+   "pred_dedup": 104,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_956_16MM_jpg.rf.c811c4b32d9f240e84d917c577a79a29.jpg",
+   "true": 136,
+   "pred": 127,
+   "pred_dedup": 127,
+   "scores_lt_07": 8
+  },
+  {
+   "image": "rebar_1460_16MM_jpg.rf.7ffca06ac01775fdebee2bac04ac1df2.jpg",
+   "true": 117,
+   "pred": 118,
+   "pred_dedup": 116,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_566_18MM_jpg.rf.6337f66fc91457c685e1f88f56678c8b.jpg",
+   "true": 96,
+   "pred": 297,
+   "pred_dedup": 96,
+   "scores_lt_07": 19
+  },
+  {
+   "image": "rebar_1650_16MM_jpg.rf.bec93d8be9da4293f349f85c041b5afe.jpg",
+   "true": 128,
+   "pred": 129,
+   "pred_dedup": 128,
+   "scores_lt_07": 8
+  },
+  {
+   "image": "rebar_515_18MM_jpg.rf.20c9b90c9b1a64922a6a0518de3f3060.jpg",
+   "true": 110,
+   "pred": 230,
+   "pred_dedup": 109,
+   "scores_lt_07": 64
+  },
+  {
+   "image": "rebar_1247_28MM_jpg.rf.45d0a918b5dd9e17a363f0ba73aa9d67.jpg",
+   "true": 45,
+   "pred": 137,
+   "pred_dedup": 45,
+   "scores_lt_07": 10
+  },
+  {
+   "image": "rebar_505_18MM_jpg.rf.c08fb951ef49d86ef68dc97dad39e1f6.jpg",
+   "true": 108,
+   "pred": 108,
+   "pred_dedup": 108,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1298_16MM_jpg.rf.aa84c484d115eb728a6c9540a68b71ef.jpg",
+   "true": 150,
+   "pred": 151,
+   "pred_dedup": 151,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_825_12MM_jpg.rf.9fd6717b7218c297a54e84efa12be995.jpg",
+   "true": 247,
+   "pred": 247,
+   "pred_dedup": 246,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_203_12MM_jpg.rf.0e606236fef1af1e3318d4e3e8f8b3fc.jpg",
+   "true": 262,
+   "pred": 266,
+   "pred_dedup": 266,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_494_12MM_jpg.rf.afa877a2cdf56d5b5e04f6f7519df89f.jpg",
+   "true": 245,
+   "pred": 240,
+   "pred_dedup": 239,
+   "scores_lt_07": 11
+  },
+  {
+   "image": "rebar_1756_28MM_jpg.rf.1a1506ddc768175909cf9cc326d5e2d2.jpg",
+   "true": 45,
+   "pred": 44,
+   "pred_dedup": 44,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1132_12MM_jpg.rf.02aadce58e79f22a86d1d57aeaf26555.jpg",
+   "true": 275,
+   "pred": 300,
+   "pred_dedup": 278,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_749_12MM_jpg.rf.c9001603dac5fac74a741bd698aed9c4.jpg",
+   "true": 297,
+   "pred": 300,
+   "pred_dedup": 282,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_903_16MM_jpg.rf.bde7f070872ae06f208a556df57ac074.jpg",
+   "true": 89,
+   "pred": 89,
+   "pred_dedup": 89,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1015_12MM_jpg.rf.2bdf61d4cd44dfe04f9ca1ba61952976.jpg",
+   "true": 245,
+   "pred": 300,
+   "pred_dedup": 227,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_965_12MM_jpg.rf.fed5e8318bdbe04ab587ecdafa07742d.jpg",
+   "true": 279,
+   "pred": 274,
+   "pred_dedup": 273,
+   "scores_lt_07": 9
+  },
+  {
+   "image": "rebar_1079_18MM_jpg.rf.8515c12d90dc5a1cd221361010c3976e.jpg",
+   "true": 110,
+   "pred": 110,
+   "pred_dedup": 110,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_2114_14MM_jpg.rf.1cf0f379e88e37650d36c4f404a6cca2.jpg",
+   "true": 228,
+   "pred": 300,
+   "pred_dedup": 213,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1307_16MM_jpg.rf.c6d7ea1d09ed8f26ecd588c7f9d30033.jpg",
+   "true": 181,
+   "pred": 182,
+   "pred_dedup": 182,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_644_12MM_jpg.rf.303a6362ad42e81a244953c843d4a838.jpg",
+   "true": 260,
+   "pred": 266,
+   "pred_dedup": 266,
+   "scores_lt_07": 6
+  },
+  {
+   "image": "rebar_350_16MM_jpg.rf.b6aa5964f05ab37bbd8226b0cbaf96cf.jpg",
+   "true": 262,
+   "pred": 269,
+   "pred_dedup": 269,
+   "scores_lt_07": 22
+  },
+  {
+   "image": "rebar_655_12MM_jpg.rf.e7d40724ce00927570fb63b8aeeecc5c.jpg",
+   "true": 285,
+   "pred": 282,
+   "pred_dedup": 282,
+   "scores_lt_07": 6
+  },
+  {
+   "image": "rebar_1212_14MM_jpg.rf.36fe44d533ce88646711c319c0a9082e.jpg",
+   "true": 228,
+   "pred": 300,
+   "pred_dedup": 228,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1184_16MM_jpg.rf.f48e3a711b014066112d794d87692dae.jpg",
+   "true": 248,
+   "pred": 259,
+   "pred_dedup": 253,
+   "scores_lt_07": 8
+  },
+  {
+   "image": "rebar_718_12MM_jpg.rf.470aee4e911933b81d69f4136df92f7c.jpg",
+   "true": 268,
+   "pred": 273,
+   "pred_dedup": 273,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_1414_14MM_jpg.rf.20352c493aa24371cae303c732ce6794.jpg",
+   "true": 163,
+   "pred": 159,
+   "pred_dedup": 159,
+   "scores_lt_07": 7
+  },
+  {
+   "image": "rebar_1776_12MM_jpg.rf.a45ab5008daacbc4fe2f3be5ca4cbdc7.jpg",
+   "true": 195,
+   "pred": 200,
+   "pred_dedup": 199,
+   "scores_lt_07": 43
+  },
+  {
+   "image": "rebar_1586_12MM_jpg.rf.dc2844a4635d4e18ad923826b7248c7f.jpg",
+   "true": 244,
+   "pred": 245,
+   "pred_dedup": 245,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_1173_18MM_jpg.rf.4ea9913eb0b774d2159d0a04d3a56c71.jpg",
+   "true": 109,
+   "pred": 109,
+   "pred_dedup": 109,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_88_12MM_jpg.rf.b052993a6171ef1cd78437b555edd2b0.jpg",
+   "true": 234,
+   "pred": 215,
+   "pred_dedup": 215,
+   "scores_lt_07": 25
+  },
+  {
+   "image": "rebar_1266_14MM_jpg.rf.4cfe1eb54c1f11bfaa895d43c5800927.jpg",
+   "true": 214,
+   "pred": 283,
+   "pred_dedup": 210,
+   "scores_lt_07": 78
+  },
+  {
+   "image": "rebar_1751_18MM_jpg.rf.f2534c3f94251b6821c18d76b54d49a3.jpg",
+   "true": 144,
+   "pred": 144,
+   "pred_dedup": 144,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_608_28MM_jpg.rf.b1d0a7f15194b5233702f2e284301eeb.jpg",
+   "true": 45,
+   "pred": 45,
+   "pred_dedup": 45,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1142_18MM_jpg.rf.5ca122e7cd164474622b4530d6624103.jpg",
+   "true": 110,
+   "pred": 109,
+   "pred_dedup": 109,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_642_16MM_jpg.rf.4a1e64fa5cd808f68059b4d2717eb438.jpg",
+   "true": 159,
+   "pred": 295,
+   "pred_dedup": 159,
+   "scores_lt_07": 15
+  },
+  {
+   "image": "rebar_931_12MM_jpg.rf.e7a8e31e76b5588730d6fadaf774222c.jpg",
+   "true": 235,
+   "pred": 232,
+   "pred_dedup": 232,
+   "scores_lt_07": 4
+  },
+  {
+   "image": "rebar_86_10MM_jpg.rf.39101cc988872c70625bec62542d966e.jpg",
+   "true": 335,
+   "pred": 295,
+   "pred_dedup": 295,
+   "scores_lt_07": 21
+  },
+  {
+   "image": "rebar_1661_16MM_jpg.rf.8472cbcfc3202fd3414c7e3f488830cc.jpg",
+   "true": 90,
+   "pred": 274,
+   "pred_dedup": 90,
+   "scores_lt_07": 41
+  },
+  {
+   "image": "rebar_1128_18MM_jpg.rf.01c60b5d43f9b8d7ecd8aea36734b805.jpg",
+   "true": 109,
+   "pred": 109,
+   "pred_dedup": 109,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1722_12MM_jpg.rf.66e3a376ab3b7878f0f258068655c588.jpg",
+   "true": 242,
+   "pred": 300,
+   "pred_dedup": 244,
+   "scores_lt_07": 56
+  },
+  {
+   "image": "rebar_414_12MM_jpg.rf.f432b6857ea39049c5d9f37b625dba25.jpg",
+   "true": 236,
+   "pred": 235,
+   "pred_dedup": 235,
+   "scores_lt_07": 11
+  },
+  {
+   "image": "rebar_755_12MM_jpg.rf.4fb34792169b0410d3f90715cf9c5cb2.jpg",
+   "true": 247,
+   "pred": 244,
+   "pred_dedup": 244,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_621_12MM_jpg.rf.7191efd61981169fcbb58edd423310f1.jpg",
+   "true": 276,
+   "pred": 275,
+   "pred_dedup": 272,
+   "scores_lt_07": 18
+  },
+  {
+   "image": "rebar_2089_14MM_jpg.rf.90942b17d9e4afa14da2f01f56bf3632.jpg",
+   "true": 211,
+   "pred": 216,
+   "pred_dedup": 215,
+   "scores_lt_07": 6
+  },
+  {
+   "image": "rebar_1945_28MM_jpg.rf.bf8470fa630e776a6dd2337fb1c2e56d.jpg",
+   "true": 50,
+   "pred": 50,
+   "pred_dedup": 50,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1584_12MM_jpg.rf.4622e736969de6d81a50597843349987.jpg",
+   "true": 246,
+   "pred": 300,
+   "pred_dedup": 244,
+   "scores_lt_07": 4
+  },
+  {
+   "image": "rebar_466_28MM_jpg.rf.5c8eaa55ce83942b0b8867fd9216920d.jpg",
+   "true": 46,
+   "pred": 46,
+   "pred_dedup": 46,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1036_18MM_jpg.rf.b8bb7981ba5704d482550059ae79ea0c.jpg",
+   "true": 107,
+   "pred": 245,
+   "pred_dedup": 110,
+   "scores_lt_07": 52
+  },
+  {
+   "image": "rebar_2100_14MM_jpg.rf.700e6dcb2aca5117d393da022a7b4f1f.jpg",
+   "true": 132,
+   "pred": 300,
+   "pred_dedup": 128,
+   "scores_lt_07": 18
+  },
+  {
+   "image": "rebar_516_12MM_jpg.rf.17f6b428e8f7fdd43dd1d126c5ad1905.jpg",
+   "true": 179,
+   "pred": 262,
+   "pred_dedup": 179,
+   "scores_lt_07": 84
+  },
+  {
+   "image": "rebar_296_20MM_jpg.rf.5abc313d1ce012b1fae16d29b33e8457.jpg",
+   "true": 90,
+   "pred": 263,
+   "pred_dedup": 89,
+   "scores_lt_07": 66
+  },
+  {
+   "image": "rebar_1769_12MM_jpg.rf.76618346350effb080ebb38d6bacddc2.jpg",
+   "true": 276,
+   "pred": 269,
+   "pred_dedup": 269,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_976_20MM_jpg.rf.71b5ef72c733b50ae3dc0dac2a374895.jpg",
+   "true": 82,
+   "pred": 80,
+   "pred_dedup": 80,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_19_16MM_jpg.rf.0e9712584c5e63f0abc890176e1a5449.jpg",
+   "true": 126,
+   "pred": 132,
+   "pred_dedup": 126,
+   "scores_lt_07": 12
+  },
+  {
+   "image": "rebar_1513_12MM_jpg.rf.73a26d74e64e957c104f33f12a7f687b.jpg",
+   "true": 236,
+   "pred": 222,
+   "pred_dedup": 222,
+   "scores_lt_07": 19
+  },
+  {
+   "image": "rebar_1596_18MM_jpg.rf.59dd18bdca9c9f8585df29df507447ea.jpg",
+   "true": 100,
+   "pred": 199,
+   "pred_dedup": 101,
+   "scores_lt_07": 90
+  },
+  {
+   "image": "rebar_831_16MM_jpg.rf.7d536726969841ef509899aad7ebd0ee.jpg",
+   "true": 86,
+   "pred": 82,
+   "pred_dedup": 82,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_27_12MM_jpg.rf.059a4717275068cea65ab1f18f512946.jpg",
+   "true": 244,
+   "pred": 243,
+   "pred_dedup": 239,
+   "scores_lt_07": 14
+  },
+  {
+   "image": "rebar_1361_14MM_jpg.rf.7dd6386e8485ba2fdda6f1eeeb0dc169.jpg",
+   "true": 222,
+   "pred": 225,
+   "pred_dedup": 225,
+   "scores_lt_07": 4
+  },
+  {
+   "image": "rebar_561_20MM_jpg.rf.2af79085f29650a9b4be4d6909b5503f.jpg",
+   "true": 92,
+   "pred": 89,
+   "pred_dedup": 88,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_560_10MM_jpg.rf.775bce4edf52e353e2f5190ad2ebfe91.jpg",
+   "true": 290,
+   "pred": 299,
+   "pred_dedup": 299,
+   "scores_lt_07": 21
+  },
+  {
+   "image": "rebar_1164_16MM_jpg.rf.cbd08fa6c77c9c912a069d64ab39b787.jpg",
+   "true": 275,
+   "pred": 263,
+   "pred_dedup": 263,
+   "scores_lt_07": 64
+  },
+  {
+   "image": "rebar_1636_28MM_jpg.rf.6a5ed538b97088531d6d3d35f7579482.jpg",
+   "true": 49,
+   "pred": 49,
+   "pred_dedup": 49,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_696_12MM_jpg.rf.8fc5285c16e476462792ab751c32f37c.jpg",
+   "true": 248,
+   "pred": 249,
+   "pred_dedup": 248,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_1114_14MM_jpg.rf.8cae795067572134e1dd8a65f5eb6f12.jpg",
+   "true": 207,
+   "pred": 204,
+   "pred_dedup": 204,
+   "scores_lt_07": 6
+  },
+  {
+   "image": "rebar_497_12MM_jpg.rf.27dfaddb67db5617195a95a525fcb85f.jpg",
+   "true": 279,
+   "pred": 291,
+   "pred_dedup": 274,
+   "scores_lt_07": 21
+  },
+  {
+   "image": "rebar_37_16MM_jpg.rf.cab45d9177625c4730d19abc02e17970.jpg",
+   "true": 120,
+   "pred": 120,
+   "pred_dedup": 120,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_458_16MM_jpg.rf.374cf01a4986e993f72c545a5bdac87a.jpg",
+   "true": 135,
+   "pred": 299,
+   "pred_dedup": 135,
+   "scores_lt_07": 21
+  },
+  {
+   "image": "rebar_1205_12MM_jpg.rf.5e4fb68d3fe86f5f2c56f9fcf6ef038f.jpg",
+   "true": 259,
+   "pred": 262,
+   "pred_dedup": 262,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_2014_10MM_jpg.rf.3c4b9ef087190fb460bde98a382fcd04.jpg",
+   "true": 397,
+   "pred": 300,
+   "pred_dedup": 300,
+   "scores_lt_07": 18
+  },
+  {
+   "image": "rebar_945_20MM_jpg.rf.428ff75b1fadd163c58d3a91ea09fa4a.jpg",
+   "true": 111,
+   "pred": 280,
+   "pred_dedup": 111,
+   "scores_lt_07": 53
+  },
+  {
+   "image": "rebar_202_28MM_jpg.rf.7ab3f5d2136a695c3997dac713a92a56.jpg",
+   "true": 46,
+   "pred": 46,
+   "pred_dedup": 46,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_2092_16MM_jpg.rf.f869fa68008776079f0a3148906f949b.jpg",
+   "true": 252,
+   "pred": 248,
+   "pred_dedup": 248,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_1996_20MM_jpg.rf.cc779fd1218633fe59263e2a68a5c546.jpg",
+   "true": 87,
+   "pred": 92,
+   "pred_dedup": 88,
+   "scores_lt_07": 4
+  },
+  {
+   "image": "rebar_1049_14MM_jpg.rf.c6ca43fdebeec1b6aee9abb4bb1d87bb.jpg",
+   "true": 161,
+   "pred": 300,
+   "pred_dedup": 161,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_1617_16MM_jpg.rf.d8514ff39f6ff05b7f21591daae25295.jpg",
+   "true": 145,
+   "pred": 297,
+   "pred_dedup": 143,
+   "scores_lt_07": 28
+  },
+  {
+   "image": "rebar_1195_18MM_jpg.rf.eb6aee724a6626689f38a6a1dbbb0bec.jpg",
+   "true": 110,
+   "pred": 294,
+   "pred_dedup": 111,
+   "scores_lt_07": 21
+  },
+  {
+   "image": "rebar_1981_16MM_jpg.rf.39d4c0399db0737ef87683c03387deff.jpg",
+   "true": 138,
+   "pred": 138,
+   "pred_dedup": 138,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_653_16MM_jpg.rf.8e955251a7154687e820d26743165b9e.jpg",
+   "true": 197,
+   "pred": 296,
+   "pred_dedup": 195,
+   "scores_lt_07": 64
+  },
+  {
+   "image": "rebar_253_14MM_jpg.rf.02fe322d95a577c38aa9e55b1de8341a.jpg",
+   "true": 162,
+   "pred": 161,
+   "pred_dedup": 161,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_120_18MM_jpg.rf.6a8a9fd3d02a1bfc5cddc0b9eeb20798.jpg",
+   "true": 96,
+   "pred": 133,
+   "pred_dedup": 96,
+   "scores_lt_07": 34
+  },
+  {
+   "image": "rebar_656_18MM_jpg.rf.cc895e3b1c9286234b792031e06c4f9e.jpg",
+   "true": 138,
+   "pred": 300,
+   "pred_dedup": 138,
+   "scores_lt_07": 10
+  },
+  {
+   "image": "rebar_2098_12MM_jpg.rf.fda36402b3c6fd17436ac3ce9e2e96e2.jpg",
+   "true": 251,
+   "pred": 257,
+   "pred_dedup": 257,
+   "scores_lt_07": 12
+  },
+  {
+   "image": "rebar_1681_12MM_jpg.rf.267ec3c33550eca8bd3879c9cf23e059.jpg",
+   "true": 205,
+   "pred": 208,
+   "pred_dedup": 208,
+   "scores_lt_07": 28
+  },
+  {
+   "image": "rebar_1052_16MM_jpg.rf.3b40205ce832850a8cbc1ef70cf9191d.jpg",
+   "true": 197,
+   "pred": 198,
+   "pred_dedup": 198,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_56_16MM_jpg.rf.fb168689cc5f3d1a8cfa8fbbd681d2ea.jpg",
+   "true": 175,
+   "pred": 300,
+   "pred_dedup": 175,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_1379_18MM_jpg.rf.0cfe2726156360c64db18a293173170a.jpg",
+   "true": 145,
+   "pred": 145,
+   "pred_dedup": 145,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_394_16MM_jpg.rf.b1f8a465eb69012546d55d7a39f6c3a8.jpg",
+   "true": 80,
+   "pred": 178,
+   "pred_dedup": 80,
+   "scores_lt_07": 87
+  },
+  {
+   "image": "rebar_215_16MM_jpg.rf.914db37007af2b41d882a89a78d342bc.jpg",
+   "true": 111,
+   "pred": 109,
+   "pred_dedup": 109,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_682_18MM_jpg.rf.ae319927b1e02a4c1330d65fbae154f9.jpg",
+   "true": 108,
+   "pred": 107,
+   "pred_dedup": 107,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_117_18MM_jpg.rf.a2670077c9e4bd14c2a44664a5a2e27e.jpg",
+   "true": 109,
+   "pred": 112,
+   "pred_dedup": 108,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_1536_12MM_jpg.rf.f4355736eac4a3a9f4a8dcc56cfc5f0a.jpg",
+   "true": 246,
+   "pred": 300,
+   "pred_dedup": 238,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_1148_18MM_jpg.rf.bbe1ca2ecf309f579744df2fdb87040e.jpg",
+   "true": 96,
+   "pred": 267,
+   "pred_dedup": 96,
+   "scores_lt_07": 54
+  },
+  {
+   "image": "rebar_1578_16MM_jpg.rf.4063be030357f185643863c34e31160c.jpg",
+   "true": 130,
+   "pred": 291,
+   "pred_dedup": 130,
+   "scores_lt_07": 34
+  },
+  {
+   "image": "rebar_1210_18MM_jpg.rf.b11898c24fe5607ac71cfc37d0f5bd46.jpg",
+   "true": 109,
+   "pred": 110,
+   "pred_dedup": 110,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1893_18MM_jpg.rf.8c057068d4f159d9fee3c2a6f603d469.jpg",
+   "true": 144,
+   "pred": 144,
+   "pred_dedup": 144,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1567_16MM_jpg.rf.5af8bc89e8e70ebed865d94fd011d751.jpg",
+   "true": 150,
+   "pred": 150,
+   "pred_dedup": 149,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_706_18MM_jpg.rf.d19c919b9f18b8b0038f3743e0e06ccf.jpg",
+   "true": 149,
+   "pred": 300,
+   "pred_dedup": 146,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_675_16MM_jpg.rf.debe16b111727b3d8287793f0005a274.jpg",
+   "true": 174,
+   "pred": 300,
+   "pred_dedup": 174,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_424_14MM_jpg.rf.3512bec05f58b89bfd6ffe31eba63d46.jpg",
+   "true": 200,
+   "pred": 300,
+   "pred_dedup": 197,
+   "scores_lt_07": 75
+  },
+  {
+   "image": "rebar_1774_28MM_jpg.rf.57953169513c72e6dcd05d3a96aef590.jpg",
+   "true": 45,
+   "pred": 86,
+   "pred_dedup": 45,
+   "scores_lt_07": 41
+  },
+  {
+   "image": "rebar_1409_18MM_jpg.rf.24b08ac33824caa7e19c4dec24411566.jpg",
+   "true": 111,
+   "pred": 201,
+   "pred_dedup": 110,
+   "scores_lt_07": 88
+  },
+  {
+   "image": "rebar_449_12MM_jpg.rf.067ff17dc9946ad1e9535baac37115d7.jpg",
+   "true": 247,
+   "pred": 300,
+   "pred_dedup": 245,
+   "scores_lt_07": 4
+  },
+  {
+   "image": "rebar_2067_12MM_jpg.rf.40899b557299b43f65a925c7f9f9a757.jpg",
+   "true": 243,
+   "pred": 255,
+   "pred_dedup": 246,
+   "scores_lt_07": 27
+  },
+  {
+   "image": "rebar_212_16MM_jpg.rf.28011713508ea06e014b93e2e8f5a732.jpg",
+   "true": 73,
+   "pred": 197,
+   "pred_dedup": 73,
+   "scores_lt_07": 37
+  },
+  {
+   "image": "rebar_2046_12MM_jpg.rf.ec348a6cf35932d82ee4b3fa9fcd3272.jpg",
+   "true": 238,
+   "pred": 300,
+   "pred_dedup": 221,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_948_16MM_jpg.rf.89af02c55c9061d8f315fb9d31574763.jpg",
+   "true": 149,
+   "pred": 149,
+   "pred_dedup": 149,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_1816_12MM_jpg.rf.0a929dc68e304df584acb21e6ffa2d7b.jpg",
+   "true": 278,
+   "pred": 300,
+   "pred_dedup": 278,
+   "scores_lt_07": 14
+  },
+  {
+   "image": "rebar_1163_20MM_jpg.rf.322050547cd59499978f7076bb3aa128.jpg",
+   "true": 90,
+   "pred": 90,
+   "pred_dedup": 90,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_1111_16MM_jpg.rf.90a2f1043264064df6d0a69a36899d3f.jpg",
+   "true": 131,
+   "pred": 131,
+   "pred_dedup": 130,
+   "scores_lt_07": 7
+  },
+  {
+   "image": "rebar_1108_14MM_jpg.rf.fba3e7721da896c52836b777b43fff24.jpg",
+   "true": 166,
+   "pred": 172,
+   "pred_dedup": 144,
+   "scores_lt_07": 67
+  },
+  {
+   "image": "rebar_243_16MM_jpg.rf.f8269b7fd46b5bb75c66d5fc210d7269.jpg",
+   "true": 90,
+   "pred": 90,
+   "pred_dedup": 90,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_771_16MM_jpg.rf.b6558fe3b33a4aed47f8c68b8b87b6d9.jpg",
+   "true": 87,
+   "pred": 86,
+   "pred_dedup": 86,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_1589_18MM_jpg.rf.8dc75308b1587310ec27741ea4d9bce5.jpg",
+   "true": 110,
+   "pred": 110,
+   "pred_dedup": 110,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_272_25MM_jpg.rf.b9ef41d62a7622a8cc6001c9736564d3.jpg",
+   "true": 74,
+   "pred": 184,
+   "pred_dedup": 74,
+   "scores_lt_07": 35
+  },
+  {
+   "image": "rebar_1354_16MM_jpg.rf.77b9fca159f01cd948eca8563ad45c98.jpg",
+   "true": 173,
+   "pred": 232,
+   "pred_dedup": 175,
+   "scores_lt_07": 57
+  },
+  {
+   "image": "rebar_147_16MM_jpg.rf.b050bdb580a52f8fa031315824e262a3.jpg",
+   "true": 148,
+   "pred": 148,
+   "pred_dedup": 147,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_674_12MM_jpg.rf.66229f932c47276f6636d727d242893f.jpg",
+   "true": 219,
+   "pred": 216,
+   "pred_dedup": 216,
+   "scores_lt_07": 8
+  },
+  {
+   "image": "rebar_615_20MM_jpg.rf.f9d00eaa047a5af1442f6a2afd53a780.jpg",
+   "true": 80,
+   "pred": 79,
+   "pred_dedup": 79,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1347_28MM_jpg.rf.949ebe250b03e9da4551b03fe61ac782.jpg",
+   "true": 47,
+   "pred": 47,
+   "pred_dedup": 47,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1958_18MM_jpg.rf.50afb31fdf57df1f6268ece7af8df94d.jpg",
+   "true": 108,
+   "pred": 278,
+   "pred_dedup": 108,
+   "scores_lt_07": 63
+  },
+  {
+   "image": "rebar_2041_16MM_jpg.rf.37ee8db117f297fb9c6709d30ed51497.jpg",
+   "true": 139,
+   "pred": 137,
+   "pred_dedup": 137,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_1838_22MM_jpg.rf.6881fcd665d9fcd304adc02d26fd79b2.jpg",
+   "true": 92,
+   "pred": 92,
+   "pred_dedup": 92,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1121_16MM_jpg.rf.88b46e0867855386363dc1edb10db88f.jpg",
+   "true": 267,
+   "pred": 278,
+   "pred_dedup": 277,
+   "scores_lt_07": 8
+  },
+  {
+   "image": "rebar_1038_28MM_jpg.rf.3b60dcb03993587e0ae7607284b3dc20.jpg",
+   "true": 46,
+   "pred": 129,
+   "pred_dedup": 46,
+   "scores_lt_07": 29
+  },
+  {
+   "image": "rebar_983_16MM_jpg.rf.c45a9124ed7a1a7e6fde0daa87767d9c.jpg",
+   "true": 120,
+   "pred": 121,
+   "pred_dedup": 121,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_473_14MM_jpg.rf.19a25ac2595c15a846a4cae1718ad476.jpg",
+   "true": 228,
+   "pred": 300,
+   "pred_dedup": 228,
+   "scores_lt_07": 7
+  },
+  {
+   "image": "rebar_778_16MM_jpg.rf.3f2941c838a1cb7b3d27cc81e0eb7128.jpg",
+   "true": 130,
+   "pred": 292,
+   "pred_dedup": 128,
+   "scores_lt_07": 34
+  },
+  {
+   "image": "rebar_1813_20MM_jpg.rf.cd5a6491cc29201fcb699ce2fa1435df.jpg",
+   "true": 90,
+   "pred": 90,
+   "pred_dedup": 90,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1815_16MM_jpg.rf.6d892bfeca6bf31b55eb3134acd52749.jpg",
+   "true": 45,
+   "pred": 45,
+   "pred_dedup": 45,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1062_12MM_jpg.rf.b25bd21bcd1adf9674d395c39a6838c0.jpg",
+   "true": 299,
+   "pred": 290,
+   "pred_dedup": 289,
+   "scores_lt_07": 25
+  },
+  {
+   "image": "rebar_346_16MM_jpg.rf.986a8cfa756eb6cf2dd73a895b8bc0a9.jpg",
+   "true": 156,
+   "pred": 158,
+   "pred_dedup": 158,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_1983_20MM_jpg.rf.47ff38bb366d3b4cbf1726787281ece4.jpg",
+   "true": 81,
+   "pred": 155,
+   "pred_dedup": 81,
+   "scores_lt_07": 65
+  },
+  {
+   "image": "rebar_1046_14MM_jpg.rf.38c1b906722c592ef151dc65baed8eaa.jpg",
+   "true": 227,
+   "pred": 227,
+   "pred_dedup": 227,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_1889_28MM_jpg.rf.b603129857e473dec2b74f03518821d9.jpg",
+   "true": 46,
+   "pred": 80,
+   "pred_dedup": 46,
+   "scores_lt_07": 34
+  },
+  {
+   "image": "rebar_375_28MM_jpg.rf.f9b1a07abcb67c1d2472840c20dffefa.jpg",
+   "true": 46,
+   "pred": 96,
+   "pred_dedup": 46,
+   "scores_lt_07": 20
+  },
+  {
+   "image": "rebar_569_28MM_jpg.rf.8cf251ed049d2f922b7c376ad0bb595c.jpg",
+   "true": 45,
+   "pred": 45,
+   "pred_dedup": 45,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_2077_18MM_jpg.rf.e6e4a96078ec05ac5d22c2df30ab7502.jpg",
+   "true": 138,
+   "pred": 300,
+   "pred_dedup": 138,
+   "scores_lt_07": 7
+  },
+  {
+   "image": "rebar_480_16MM_jpg.rf.4d96730f73f6b7948dce2f8a583ca7db.jpg",
+   "true": 150,
+   "pred": 150,
+   "pred_dedup": 150,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_256_16MM_jpg.rf.c0c98175b3a9bb8f5ead8200fb02aec1.jpg",
+   "true": 160,
+   "pred": 299,
+   "pred_dedup": 160,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_552_16MM_jpg.rf.8b160f7245518cd0b5fda475ef2f4d82.jpg",
+   "true": 88,
+   "pred": 88,
+   "pred_dedup": 86,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_358_16MM_jpg.rf.39d64e6fc8195a20bd4d99f286152f0f.jpg",
+   "true": 249,
+   "pred": 249,
+   "pred_dedup": 248,
+   "scores_lt_07": 7
+  },
+  {
+   "image": "rebar_1095_12MM_jpg.rf.dd7d88b323c7b3f5b9d4c99fbe0b16ce.jpg",
+   "true": 233,
+   "pred": 239,
+   "pred_dedup": 239,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_1865_25MM_jpg.rf.6bfbf7bda2e6945f5fa73d404d153c82.jpg",
+   "true": 71,
+   "pred": 178,
+   "pred_dedup": 71,
+   "scores_lt_07": 35
+  },
+  {
+   "image": "rebar_1746_16MM_jpg.rf.7d5c36c539a19470e8a697df8991f4b1.jpg",
+   "true": 119,
+   "pred": 118,
+   "pred_dedup": 118,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1045_14MM_jpg.rf.8f751f1d437cdd83a1268259da153cd9.jpg",
+   "true": 227,
+   "pred": 300,
+   "pred_dedup": 227,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1053_16MM_jpg.rf.983e96a731c9cfe7f175b42d0ab70b29.jpg",
+   "true": 150,
+   "pred": 300,
+   "pred_dedup": 150,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_830_12MM_jpg.rf.b78f58119be23debdac16649235cb786.jpg",
+   "true": 206,
+   "pred": 215,
+   "pred_dedup": 215,
+   "scores_lt_07": 43
+  },
+  {
+   "image": "rebar_1251_16MM_jpg.rf.532f64d5641dc9fdca7871327e726296.jpg",
+   "true": 265,
+   "pred": 258,
+   "pred_dedup": 258,
+   "scores_lt_07": 38
+  },
+  {
+   "image": "rebar_1703_12MM_jpg.rf.0b69278c4e2f95ed0fe0f2ef8718e858.jpg",
+   "true": 281,
+   "pred": 282,
+   "pred_dedup": 281,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_269_12MM_jpg.rf.07304ee8730025f3797a497a8ea2a016.jpg",
+   "true": 176,
+   "pred": 172,
+   "pred_dedup": 172,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_347_20MM_jpg.rf.c1d4263727636e08ee9340c848066e45.jpg",
+   "true": 90,
+   "pred": 89,
+   "pred_dedup": 89,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_258_16MM_jpg.rf.17d1c0bb95d744a824721278514398c4.jpg",
+   "true": 270,
+   "pred": 276,
+   "pred_dedup": 276,
+   "scores_lt_07": 6
+  },
+  {
+   "image": "rebar_389_20MM_jpg.rf.ab60dfa17aef73a9633b4d80b1880adb.jpg",
+   "true": 80,
+   "pred": 80,
+   "pred_dedup": 80,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_658_18MM_jpg.rf.ea4fe006e2a387fd6d3bb1ca0b8a0037.jpg",
+   "true": 107,
+   "pred": 219,
+   "pred_dedup": 108,
+   "scores_lt_07": 69
+  },
+  {
+   "image": "rebar_1987_28MM_jpg.rf.a98f3d75149ba10744401387649fafe7.jpg",
+   "true": 46,
+   "pred": 46,
+   "pred_dedup": 46,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_703_16MM_jpg.rf.60550857134cc3e2e6fee126c443b915.jpg",
+   "true": 230,
+   "pred": 206,
+   "pred_dedup": 205,
+   "scores_lt_07": 13
+  },
+  {
+   "image": "rebar_137_12MM_jpg.rf.b9758ab370fe937a4c0bd2b554799002.jpg",
+   "true": 271,
+   "pred": 300,
+   "pred_dedup": 239,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1690_18MM_jpg.rf.b52a7a350f6e0fafc332c5c727e619ef.jpg",
+   "true": 110,
+   "pred": 281,
+   "pred_dedup": 112,
+   "scores_lt_07": 47
+  },
+  {
+   "image": "rebar_1807_18MM_jpg.rf.b3e607425d500f3cf6118ddbc5ff2a07.jpg",
+   "true": 144,
+   "pred": 145,
+   "pred_dedup": 145,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_510_16MM_jpg.rf.99c3913e45aa3a067055d9a35b6546ec.jpg",
+   "true": 150,
+   "pred": 150,
+   "pred_dedup": 150,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_829_20MM_jpg.rf.28faa1b7d27f87e70ec49d83b56a6b61.jpg",
+   "true": 88,
+   "pred": 87,
+   "pred_dedup": 87,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_439_18MM_jpg.rf.4a5e68da831421b621019e2510da25d7.jpg",
+   "true": 135,
+   "pred": 300,
+   "pred_dedup": 134,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1449_28MM_jpg.rf.4cfdb16e565d89c439d619dc76378881.jpg",
+   "true": 45,
+   "pred": 86,
+   "pred_dedup": 45,
+   "scores_lt_07": 34
+  },
+  {
+   "image": "rebar_1411_20MM_jpg.rf.04cc1749b7b0dcf6f38e2c389d4df43c.jpg",
+   "true": 90,
+   "pred": 195,
+   "pred_dedup": 90,
+   "scores_lt_07": 19
+  },
+  {
+   "image": "rebar_504_14MM_jpg.rf.75e8984f1620c8866edfc4362701bbaa.jpg",
+   "true": 229,
+   "pred": 229,
+   "pred_dedup": 229,
+   "scores_lt_07": 1
+  },
+  {
+   "image": "rebar_2096_14MM_jpg.rf.189b8d9273fdfd767f382e82cefc2fd0.jpg",
+   "true": 223,
+   "pred": 298,
+   "pred_dedup": 223,
+   "scores_lt_07": 77
+  },
+  {
+   "image": "rebar_1685_16MM_jpg.rf.d2efe400defb380a1558ee5bb3c4ceb3.jpg",
+   "true": 147,
+   "pred": 148,
+   "pred_dedup": 148,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_1066_12MM_jpg.rf.25a77ffc6acc4a59c5e838ed09910c84.jpg",
+   "true": 278,
+   "pred": 264,
+   "pred_dedup": 263,
+   "scores_lt_07": 28
+  },
+  {
+   "image": "rebar_402_16MM_jpg.rf.385601cb86de0e24bccef34a75a98814.jpg",
+   "true": 88,
+   "pred": 88,
+   "pred_dedup": 88,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_933_20MM_jpg.rf.77eb7864b5ad609e75e530daa0631836.jpg",
+   "true": 80,
+   "pred": 163,
+   "pred_dedup": 79,
+   "scores_lt_07": 18
+  },
+  {
+   "image": "rebar_265_12MM_jpg.rf.35be15712bda0d048504e460510da80d.jpg",
+   "true": 245,
+   "pred": 300,
+   "pred_dedup": 233,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1811_20MM_jpg.rf.0cb208b04f6efd26b69b77326ca92cfb.jpg",
+   "true": 89,
+   "pred": 220,
+   "pred_dedup": 90,
+   "scores_lt_07": 31
+  },
+  {
+   "image": "rebar_1309_12MM_jpg.rf.ba58cca5f24d19d4f32429f10b635128.jpg",
+   "true": 158,
+   "pred": 159,
+   "pred_dedup": 159,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_1888_16MM_jpg.rf.6d66a224c7a8b28260e9b7fd80c323fc.jpg",
+   "true": 108,
+   "pred": 108,
+   "pred_dedup": 108,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1135_18MM_jpg.rf.dd47e86c54b9538e429bf39c10cce73c.jpg",
+   "true": 96,
+   "pred": 95,
+   "pred_dedup": 95,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1156_12MM_jpg.rf.23334022489d8cae04683ae7f04e2fec.jpg",
+   "true": 244,
+   "pred": 242,
+   "pred_dedup": 241,
+   "scores_lt_07": 9
+  },
+  {
+   "image": "rebar_1780_12MM_jpg.rf.2f235f91d6f908ab1a03875cd5288d5e.jpg",
+   "true": 245,
+   "pred": 283,
+   "pred_dedup": 243,
+   "scores_lt_07": 42
+  },
+  {
+   "image": "rebar_386_18MM_jpg.rf.44d4c3456747a8cb88c43e3d3600f763.jpg",
+   "true": 135,
+   "pred": 299,
+   "pred_dedup": 135,
+   "scores_lt_07": 19
+  },
+  {
+   "image": "rebar_1001_16MM_jpg.rf.5ddc2438c3785eaf74df516174f1955f.jpg",
+   "true": 141,
+   "pred": 298,
+   "pred_dedup": 142,
+   "scores_lt_07": 27
+  },
+  {
+   "image": "rebar_1222_16MM_jpg.rf.6b4c2895eebbf1d25c3cf3f7b07a384b.jpg",
+   "true": 79,
+   "pred": 212,
+   "pred_dedup": 79,
+   "scores_lt_07": 53
+  },
+  {
+   "image": "rebar_33_16MM_jpg.rf.1efc800fa65a47f9710aca5e658fe970.jpg",
+   "true": 157,
+   "pred": 250,
+   "pred_dedup": 156,
+   "scores_lt_07": 95
+  },
+  {
+   "image": "rebar_1453_18MM_jpg.rf.0ff230dba54ff98fe2434cd5e823fc64.jpg",
+   "true": 109,
+   "pred": 299,
+   "pred_dedup": 107,
+   "scores_lt_07": 10
+  },
+  {
+   "image": "rebar_575_16MM_jpg.rf.deb572fed2bfb4ab757cf2ecbb692a37.jpg",
+   "true": 119,
+   "pred": 221,
+   "pred_dedup": 110,
+   "scores_lt_07": 111
+  },
+  {
+   "image": "rebar_1913_20MM_jpg.rf.c8feea6c5173f9345864a556e397c23f.jpg",
+   "true": 90,
+   "pred": 90,
+   "pred_dedup": 90,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_863_12MM_jpg.rf.a494840c4fc538796d255b71c8736690.jpg",
+   "true": 244,
+   "pred": 245,
+   "pred_dedup": 244,
+   "scores_lt_07": 3
+  },
+  {
+   "image": "rebar_1619_28MM_jpg.rf.e947cddd213937d7e4ffcc8e3b545a5e.jpg",
+   "true": 46,
+   "pred": 46,
+   "pred_dedup": 46,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_82_12MM_jpg.rf.33730ccf58cdf83c31157cb25b7eeff8.jpg",
+   "true": 175,
+   "pred": 300,
+   "pred_dedup": 174,
+   "scores_lt_07": 15
+  },
+  {
+   "image": "rebar_112_16MM_jpg.rf.8c5324ad037ea8c8268c2549f4932ea6.jpg",
+   "true": 128,
+   "pred": 296,
+   "pred_dedup": 139,
+   "scores_lt_07": 44
+  },
+  {
+   "image": "rebar_1477_16MM_jpg.rf.792295484c5372dfe326d834c558d8ad.jpg",
+   "true": 129,
+   "pred": 130,
+   "pred_dedup": 129,
+   "scores_lt_07": 2
+  },
+  {
+   "image": "rebar_1688_14MM_jpg.rf.dd817541c75e348aafee122ba926b7e9.jpg",
+   "true": 201,
+   "pred": 203,
+   "pred_dedup": 203,
+   "scores_lt_07": 5
+  },
+  {
+   "image": "rebar_573_16MM_jpg.rf.79f4bf05aafe99d93cef353518ec23ea.jpg",
+   "true": 150,
+   "pred": 150,
+   "pred_dedup": 150,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1060_12MM_jpg.rf.174896db44845a3c82d64327b50a7796.jpg",
+   "true": 272,
+   "pred": 300,
+   "pred_dedup": 261,
+   "scores_lt_07": 0
+  },
+  {
+   "image": "rebar_1237_12MM_jpg.rf.16f76ed8b3a348a3c9d6083d1cb1221d.jpg",
+   "true": 216,
+   "pred": 198,
+   "pred_dedup": 198,
+   "scores_lt_07": 36
+  },
+  {
+   "image": "rebar_1673_22MM_jpg.rf.0cb62bd96737de6e5dad71ebde33e1fd.jpg",
+   "true": 91,
+   "pred": 271,
+   "pred_dedup": 92,
+   "scores_lt_07": 34
+  },
+  {
+   "image": "rebar_692_16MM_jpg.rf.b2ce61b5c5f8b60a0b86f07d0e69f900.jpg",
+   "true": 110,
+   "pred": 110,
+   "pred_dedup": 110,
+   "scores_lt_07": 0
+  }
+ ]
+}

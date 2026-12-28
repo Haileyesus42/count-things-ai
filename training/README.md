@@ -14,7 +14,7 @@ Each job trains an RF-DETR model on a Roboflow dataset, using a Kaggle GPU. It t
 
 ## Rebar model in the app (RF-DETR Base, 50 epochs, trained on the duplicated labels)
 
-Shipped as `app/src/main/assets/models/rebar-rfdetr-base-int8.onnx` (int8, 29.9 MB). Measured on all 210 real test photos against the real (distinct) bar counts:
+Shipped as `app/src/main/assets/models/rebar-rfdetr-base-int8.onnx` (int8, 29.9 MB). Measured on all 210 real test photos against the real (distinct) bar counts (per-photo results: `rebar-eval-test.json`):
 
 | | Raw output | Duplicate boxes removed (what the app does) |
 |---|---|---|
