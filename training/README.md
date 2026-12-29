@@ -20,6 +20,12 @@ Each job trains an RF-DETR model on a Roboflow dataset, using a Kaggle GPU. It t
 | `tube` | Square and rectangular tubes | every `S` and `R` size from the fork, merged as one |
 | `mixed` | Tubes by shape | `square` and `rectangular` from the fork, counted apart |
 
+## Screw job
+
+| Job | Template | Classes trained |
+|---|---|---|
+| `screws` | Screws (not in the app yet) | `screw`, from "Counting Screws" by capjamesg on Roboflow Universe (counting-screws v8, 387 photos of screws spread on a table, CC BY 4.0) |
+
 Counting round, square and rectangular from one photo needs one dataset that labels all three; until then the app can run the pipe and tube models on the same photo.
 
 The `classes` field of a job maps the class names to train to the dataset's label names; anything not listed is dropped.

@@ -33,6 +33,11 @@ body.am .cap .m{font-weight:700;line-height:1.5;letter-spacing:0}
 <div class="layer" id="app">
   <div class="cap"><div class="m" id="cap_m"></div><div class="s" id="cap_s"></div></div>
   <div class="phone" id="ph">
+    <img class="scr" id="sc_camera0" src="hi/camera0-__L__.png">
+    <img class="scr" id="sc_pick0" src="hi/pick0-__L__.png">
+    <img class="scr" id="sc_pick1" src="hi/pick1-__L__.png">
+    <img class="scr" id="sc_pick2" src="hi/pick2-__L__.png">
+    <img class="scr" id="sc_pick3" src="hi/pick3-__L__.png">
     <img class="scr" id="sc_camera" src="hi/camera-__L__.png">
     <img class="scr" id="sc_result" src="hi/result-__L__.png">
     <img class="scr" id="sc_fix" src="hi/fix-__L__.png">
@@ -79,11 +84,12 @@ body.am .cap .m{font-weight:700;line-height:1.5;letter-spacing:0}
 const L="__L__", DETS=__DETS__;
 const TX={
  en:{hook:["How many bars?",""],hand:["Counting by hand?<br>Slow. Easy to lose count.",""],
-     camera:["Pick the job.<br>Tap.",""],scan:["Every bar, marked.",""],unit:"rebar ends",
+     open:["Open the app.<br>Pick your job.",""],browse:["Count what<br>your job needs.",""],rebar:["Choose<br>Rebar ends.",""],camera:["Point.<br>Tap.",""],scan:["Every bar, marked.",""],unit:"rebar ends",
      result:["Your total,<br>right on the photo.",""],fix:["Wrong mark?<br>Tap it.",""],history:["Save it.<br>Share the day.",""],
      off:"No internet needed",tag:["Count with a photo.",""],plat:"For Android · Works offline"},
  am:{hook:["ስንት ፌሮ አለ?","How many bars?"],hand:["በእጅ መቁጠር? ጊዜ ይፈጃል።","Counting by hand? Slow. Easy to lose count."],
-     camera:["ሥራውን ይምረጡ። ይንኩ።","Pick the job. Tap."],scan:["እያንዳንዱ ፌሮ ምልክት ይደረግበታል።","Every bar, marked."],unit:"የፌሮ ጫፎች",
+     open:["ይክፈቱ። ሥራዎን ይምረጡ።","Open the app. Pick your job."],browse:["ሥራዎ የሚፈልገውን ይቁጠሩ።","Count what your job needs."],
+     rebar:["«የፌሮ ጫፎች»ን ይምረጡ።","Choose Rebar ends."],camera:["ያነጣጥሩ። ይንኩ።","Point. Tap."],scan:["እያንዳንዱ ፌሮ ምልክት ይደረግበታል።","Every bar, marked."],unit:"የፌሮ ጫፎች",
      result:["ውጤቱ በፎቶው ላይ።","Your total, right on the photo."],fix:["ስህተት ካለ? ነካ ያድርጉት።","Wrong mark? Tap it."],
      history:["ያስቀምጡ። የዕለቱን ያጋሩ።","Save it. Share the day."],off:"ኢንተርኔት አያስፈልግም",tag:["በፎቶ ይቁጠሩ።","Count with a photo."],plat:"ለAndroid · ያለ ኢንተርኔት ይሰራል"}}[L];
 document.body.className=L;
@@ -92,12 +98,18 @@ $('t_hook').innerHTML=TX.hook[0]; $('s_hook').innerHTML=TX.hook[1]; $('t_hand').
 $('t_scan').innerHTML=TX.scan[0]; $('s_scan').innerHTML=TX.scan[1]; $('t_unit').innerHTML=TX.unit; $('t_off').innerHTML=TX.off;
 $('t_tag').innerHTML=TX.tag[0]; $('s_tag').innerHTML=TX.tag[1]; $('t_plat').innerHTML=TX.plat;
 // taps in app-screen pixels (1080x2340), found in the real screenshots
-const CHIP={en:[900,1883],am:[795,1883]}[L], SHUT=[539,2157], MARK=[144,685], SHARE={en:[738,631],am:[735,641]}[L];
-// [screen, start, end, caption, taps [[x,y,at],...]]
-const STEPS=[["camera",3,7,"camera",[[...CHIP,1.2],[...SHUT,2.6]]],
-  ["result",11.5,14.5,"result",[[...MARK,2.8]]],["fix",14.5,16,"fix",[]],["history",16,19,"history",[[...SHARE,1.6]]]];
+const JOB={en:[234,1880],am:[176,1880]}[L], SHUT=[539,2157], MARK=[144,685], SHARE={en:[738,631],am:[735,641]}[L];
+// job chips on the picker (y 256): construction, poultry, pharmacy, warehouse; and the Rebar ends row
+const PK={en:[206,568,906,1060],am:[140,392,696,970]}[L], REBAR=[364,664];
+// [screen, start, end, caption, taps [[x,y,at],...], cut in place]
+const STEPS=[["camera0",3,5,"open",[[...JOB,1.2]],false],
+  ["pick0",5,6.4,"browse",[[PK[1],256,1.1]],false],["pick1",6.4,7.6,"browse",[[PK[2],256,0.9]],true],
+  ["pick2",7.6,8.8,"browse",[[PK[3],256,0.9]],true],["pick3",8.8,9.8,"browse",[[PK[0],256,0.7]],true],
+  ["pick0",9.8,11.2,"rebar",[[...REBAR,0.9]],true],
+  ["camera",11.2,14,"camera",[[...SHUT,1.3]],false],
+  ["result",18.5,21.5,"result",[[...MARK,2.8]],false],["fix",21.5,23,"fix",[],true],["history",23,26,"history",[[...SHARE,1.6]],false]];
 const CAPKEY={camera:"camera",result:"result",fix:"fix",history:"history"};
-const DUR=23, F=0.3, K=612/1080, PX=220+14, PY=390+14;
+const DUR=30, F=0.3, K=612/1080, PX=220+14, PY=390+14;
 const cl=x=>x<0?0:x>1?1:x, ease=x=>1-Math.pow(1-cl(x),3), back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
 const order=DETS.slice().sort((a,b)=>a[1]-b[1]);
 function fade(a,b,t,first,last){let o=Math.min(ease((t-a)/F),1-ease((t-(b-F))/F)); if(first&&t<a+F)o=1; if(last&&t>b-F)o=1; return Math.max(0,o);}
@@ -106,37 +118,37 @@ window.render=function(t){
   $('hook').style.opacity=fade(0,3,t,true); $('hp').style.transform=`scale(${1+t*0.06})`;
   $('t_hook').parentNode.style.transform=`scale(${0.9+0.1*back(t/0.5)})`;
   $('hook2').style.opacity=ease((t-1.2)/0.3);
-  $('app').style.opacity=Math.max(fade(3,7,t),fade(11.5,19,t));
-  $('scan').style.opacity=fade(7,11.5,t); $('end').style.opacity=fade(19,23,t,false,true);
+  $('app').style.opacity=Math.max(fade(3,14,t),fade(18.5,26,t));
+  $('scan').style.opacity=fade(14,18.5,t); $('end').style.opacity=fade(26,30,t,false,true);
   let tapOn=false;
-  for(const [sc,a,b,key,taps] of STEPS){
-    const el=$('sc_'+sc); const on=t>=a-0.12&&t<b+0.12;
-    const cut=sc==='fix'; // fix replaces result in place: no slide
-    el.style.opacity=on?(cut?1:Math.min(ease((t-a+0.12)/0.25),1)):0;
-    el.style.transform=cut?'none':`translateX(${(1-ease((t-a+0.12)/0.25))*60}px)`;
-    if(t>=a&&t<b){ const l=t-a;
+  const vis={};
+  for(let i=0;i<STEPS.length;i++){ const [sc,a,b,key,taps,cut]=STEPS[i]; const nextCut=STEPS[i+1]&&STEPS[i+1][5]&&STEPS[i+1][1]===b;
+    const on=t>=(cut?a:a-0.12)&&t<(nextCut?b:b+0.12);
+    if(on){ vis[sc]={o:cut?1:Math.min(ease((t-a+0.12)/0.25),1),x:cut?0:(1-ease((t-a+0.12)/0.25))*60}; }
+    if(t>=a&&t<b){ const l=t-a; const prevSame=cut&&STEPS.some(q=>q[2]===a&&q[3]===key);
       $('cap_m').innerHTML=TX[key][0]; $('cap_s').innerHTML=TX[key][1];
-      const cap=$('app').querySelector('.cap'); const ca=(cut?1:ease(l/0.25)); cap.style.opacity=ca; cap.style.transform=`translateY(${(1-ca)*30}px)`;
+      const cap=$('app').querySelector('.cap'); const ca=(prevSame?1:ease(l/0.25)); cap.style.opacity=ca; cap.style.transform=`translateY(${(1-ca)*30}px)`;
       for(const tp of taps){ const p=(l-tp[2])/0.45; if(p>=-0.3&&p<=1){ tapOn=true; tapAt(tp[0],tp[1],p); } }
-      if(sc==='camera') $('flash').style.opacity = l>2.75? Math.max(0,1-(l-2.75)/0.35):0; else $('flash').style.opacity=0;
+      if(sc==='camera') $('flash').style.opacity = l>1.45? Math.max(0,1-(l-1.45)/0.35):0; else $('flash').style.opacity=0;
     }
   }
+  for(const im of document.querySelectorAll('.scr')){ const v=vis[im.id.slice(3)]; im.style.opacity=v?v.o:0; im.style.transform=v?`translateX(${v.x}px)`:'none'; }
   if(!tapOn) $('tap').style.opacity=0;
   // magnifier over the fixed mark: before the tap the result, after it the fix
-  { const Z=2.2, lx=640, ly=800, on=t>=13.6&&t<16; const ln=$('lens');
-    ln.style.opacity=on?Math.min(ease((t-13.6)/0.25),1-ease((t-15.75)/0.25)):0;
-    ln.style.left=(lx-150)+'px'; ln.style.top=(ly-150)+'px'; ln.style.transform=`scale(${0.7+0.3*back((t-13.6)/0.4)})`;
+  { const Z=2.2, lx=640, ly=800, on=t>=20.6&&t<23; const ln=$('lens');
+    ln.style.opacity=on?Math.min(ease((t-20.6)/0.25),1-ease((t-22.75)/0.25)):0;
+    ln.style.left=(lx-150)+'px'; ln.style.top=(ly-150)+'px'; ln.style.transform=`scale(${0.7+0.3*back((t-20.6)/0.4)})`;
     for(const id of ['lensA','lensB']){ const im=$(id); im.style.left=(150-MARK[0]*Z)+'px'; im.style.top=(150-MARK[1]*Z)+'px'; }
-    $('lensB').style.opacity=t>=14.45?1:0; }
+    $('lensB').style.opacity=t>=21.45?1:0; }
   // fix: carry the tap ring over the cut so it reads as one tap
-  if(t>=14.5&&t<14.8){ tapAt(MARK[0],MARK[1],(t-14.3)/0.45); }
+  if(t>=21.5&&t<21.8){ tapAt(MARK[0],MARK[1],(t-21.3)/0.45); }
   // phone: rise in, punch on the result
-  const rise=(1-ease((t-3)/0.5))*160+(t>=11.5&&t<12?(1-ease((t-11.5)/0.5))*160:0);
-  const punch=t>=11.5&&t<13?1+0.04*Math.sin(cl((t-11.6)/0.5)*Math.PI):1;
+  const rise=(1-ease((t-3)/0.5))*160+(t>=18.5&&t<19?(1-ease((t-18.5)/0.5))*160:0);
+  const punch=t>=18.5&&t<20?1+0.04*Math.sin(cl((t-18.6)/0.5)*Math.PI):1;
   $('ph').style.transform=`translateY(${rise}px) scale(${punch})`;
-  $('off').style.opacity = t>=16&&t<19 ? ease((t-16.6)/0.3) : 0;
+  $('off').style.opacity = t>=23&&t<26 ? ease((t-23.6)/0.3) : 0;
   // scan: the model's real marks, top to bottom, count climbing to the real total
-  { const l=t-7, sc=960/640, p=cl((l-0.3)/3.4), y=p*640, c=$('marks').getContext('2d'); c.clearRect(0,0,960,960); let n=0;
+  { const l=t-14, sc=960/640, p=cl((l-0.3)/3.4), y=p*640, c=$('marks').getContext('2d'); c.clearRect(0,0,960,960); let n=0;
     $('line').style.top=(y*sc-3)+'px'; $('line').style.opacity=p>0&&p<1?1:0;
     for(const d of order){ if(d[1]>y) break; n++; const r=Math.max(5,Math.min(14,Math.min(d[2],d[3])*sc*0.28)), s=Math.min(1,(y-d[1])/12+0.35);
       c.beginPath(); c.arc(d[0]*sc,d[1]*sc,r*s,0,7); c.fillStyle='#ffb020'; c.fill(); c.lineWidth=2.5; c.strokeStyle='#16181c'; c.stroke(); }

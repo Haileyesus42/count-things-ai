@@ -1,0 +1,9 @@
+{
+  "template": "screws",
+  "category": "construction",
+  "roboflow_workspace": "capjamesg",
+  "roboflow_project": "counting-screws",
+  "roboflow_version": 8,
+  "epochs": 40,
+  "classes": {"screw": ["screw"]}
+}
