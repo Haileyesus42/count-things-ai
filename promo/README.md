@@ -63,3 +63,10 @@ Replace `__DETS__` in the page with the `dets` of rebar-mid.png from photos/refe
 Tap positions in the page (job chip, picker chips, Rebar ends row, shutter, the fixed mark, Share day) are pixels in those 1080x2340 screenshots;
 find them again if the screens change. The soundtrack is 120 BPM in A minor, with a whoosh on each scene change, a
 pop on each tap, a shutter click, ticks while the marks appear, a bell on 246 and a tick on the fix.
+
+## Text to post with the video
+
+The end card only says "Photos: Roboflow Universe · CC BY 4.0". Put the full credit in the post's description:
+
+    Photos (CC BY 4.0, Roboflow Universe): "Rebar" by depo-rwawy, "object counter" by objcounter, "coins" by Roboflow 100.
+    Preview: pipe and screw counting are coming to the app.
