@@ -96,6 +96,11 @@ body.am .cap .m{font-weight:700;line-height:1.5;letter-spacing:0}
     <div id="t_tag" style="font-size:66px;font-weight:700;margin-top:30px"></div>
     <div id="s_tag" style="font-family:Inter;font-size:42px;font-weight:600;color:var(--soft)"></div>
     <div style="margin-top:100px"><span class="pill"><span class="dot"></span><span id="t_plat" style="font-size:42px"></span></span></div>
+    <div id="gp" style="display:inline-flex;align-items:center;gap:26px;margin-top:70px;background:#000;border:3px solid #a6a6a6;border-radius:30px;padding:22px 46px 22px 34px;text-align:left">
+      <svg width="86" height="96" viewBox="0 0 86 96"><path d="M4 4 L50 48 L4 92 Q0 90 0 84 V12 Q0 6 4 4Z" fill="#00d7fe"/><path d="M4 4 L64 38 L50 48Z" fill="#00f076"/><path d="M4 92 L50 48 L64 58Z" fill="#ff3a44"/><path d="M64 38 L82 48 Q86 50 82 52 L64 58 L50 48Z" fill="#ffd400"/></svg>
+      <div><div id="t_gp1" style="font-family:Inter,'Noto Sans Ethiopic';font-size:30px;font-weight:600;color:#fff;letter-spacing:1px"></div>
+      <div style="font-family:Inter;font-size:64px;font-weight:600;color:#fff;line-height:1;letter-spacing:-1px">Google Play</div></div>
+    </div>
   </div>
   <div style="position:absolute;left:40px;right:40px;bottom:56px;text-align:center;font-family:Inter;font-size:22px;color:#6b7078">Photos: Roboflow Universe · CC BY 4.0</div>
 </div>
@@ -109,19 +114,19 @@ const TX={
      open:["Open the app.<br>Pick your job.",""],browse:["Count what<br>your job needs.",""],rebar:["Choose<br>Rebar ends.",""],camera:["Point.<br>Tap.",""],scan:["Every bar, marked.",""],unit:"rebar ends",
      result:["Your total,<br>right on the photo.",""],fix:["Wrong mark?<br>Tap it.",""],history:["Save it.<br>Share the day.",""],
      pipe:["Pipes too.",""],upipe:"pipes",screw:["Screws, nails, nuts.",""],uscrew:"on the table",
-     off:"No internet needed",tag:["Count with a photo.",""],plat:"For Android · Works offline"},
+     off:"No internet needed",tag:["Count with a photo.",""],plat:"For Android · Works offline",gp:"GET IT ON"},
  am:{hook:["ስንት ፌሮ አለ?","How many bars?"],hand:["በእጅ መቁጠር? ጊዜ ይፈጃል።","Counting by hand? Slow. Easy to lose count."],
      open:["ይክፈቱ። ሥራዎን ይምረጡ።","Open the app. Pick your job."],browse:["ሥራዎ የሚፈልገውን ይቁጠሩ።","Count what your job needs."],
      rebar:["«የፌሮ ጫፎች»ን ይምረጡ።","Choose Rebar ends."],camera:["ያነጣጥሩ። ይንኩ።","Point. Tap."],scan:["እያንዳንዱ ፌሮ ምልክት ይደረግበታል።","Every bar, marked."],unit:"የፌሮ ጫፎች",
      result:["ውጤቱ በፎቶው ላይ።","Your total, right on the photo."],fix:["ስህተት ካለ? ነካ ያድርጉት።","Wrong mark? Tap it."],
      history:["ያስቀምጡ። የዕለቱን ያጋሩ።","Save it. Share the day."],pipe:["ቱቦዎችም።","Pipes too."],upipe:"ቱቦዎች",screw:["ብሎን፣ ሚስማር፣ ሁሉንም።","Screws, nails, nuts."],uscrew:"ጠረጴዛው ላይ",
-     off:"ኢንተርኔት አያስፈልግም",tag:["በፎቶ ይቁጠሩ።","Count with a photo."],plat:"ለAndroid · ያለ ኢንተርኔት ይሰራል"}}[L];
+     off:"ኢንተርኔት አያስፈልግም",tag:["በፎቶ ይቁጠሩ።","Count with a photo."],plat:"ለAndroid · ያለ ኢንተርኔት ይሰራል",gp:"አሁኑኑ ያውርዱ ከ"}}[L];
 document.body.className=L;
 const $=id=>document.getElementById(id);
 $('t_hook').innerHTML=TX.hook[0]; $('s_hook').innerHTML=TX.hook[1]; $('t_hand').innerHTML=TX.hand[0]; $('s_hand').innerHTML=TX.hand[1];
 $('t_scan').innerHTML=TX.scan[0]; $('s_scan').innerHTML=TX.scan[1]; $('t_unit').innerHTML=TX.unit; $('t_off').innerHTML=TX.off;
 for(const k of ['pipe','screw']){ $('t_'+k).innerHTML=TX[k][0]; $('s_'+k).innerHTML=TX[k][1]; $('u_'+k).innerHTML=TX['u'+k]; }
-$('t_tag').innerHTML=TX.tag[0]; $('s_tag').innerHTML=TX.tag[1]; $('t_plat').innerHTML=TX.plat;
+$('t_tag').innerHTML=TX.tag[0]; $('s_tag').innerHTML=TX.tag[1]; $('t_plat').innerHTML=TX.plat; $('t_gp1').innerHTML=TX.gp;
 // taps in app-screen pixels (1080x2340), found in the real screenshots
 const JOB={en:[234,1880],am:[176,1880]}[L], SHUT=[539,2157], MARK=[144,685], SHARE={en:[738,631],am:[735,641]}[L];
 // job chips on the picker (y 256): construction, poultry, pharmacy, warehouse; and the Rebar ends row
@@ -187,6 +192,9 @@ window.render=function(t){
       c.beginPath(); c.arc(d[0]*sc,d[1]*sc,r*z,0,7); c.fillStyle='#ffb020'; c.fill(); c.lineWidth=2.5; c.strokeStyle='#16181c'; c.stroke(); }
     const cnt=$('c_'+k); cnt.textContent=n; const done=cl((l-2.55)/0.35);
     cnt.style.transform=`scale(${p>=1?1+0.12*Math.sin(done*Math.PI):1})`; cnt.style.color=p>=1?'#ffb020':'#f4f4f1'; }
+  // Google Play button: pops in, then keeps jumping
+  { const l=t-33.7, g=$('gp'); const pop=back(l/0.45); const j=l>0.6?Math.abs(Math.sin((l-0.6)*Math.PI/0.55)):0;
+    g.style.opacity=l<0?0:1; g.style.transform=`translateY(${-j*38}px) scale(${l<0?0.6:0.6+0.4*pop})`; }
   $('bar').style.transform=`scaleX(${t/DUR})`;
 };
 window.DUR=DUR; render(0);

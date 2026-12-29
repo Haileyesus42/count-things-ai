@@ -19,7 +19,7 @@ The story follows the real path through the redesigned app, in fast cuts:
 | 23–26 s | History with the day total, tap Share day; "No internet needed" |
 | 26–29.6 s | "Pipes too.": marks appear on a real stack of 200 pipes, the count climbs to 200 |
 | 29.6–33.2 s | "Screws, nails, nuts.": 18 pieces scattered on a table, marked, count 18 |
-| 33.2–37 s | End card: Qotari AI, "Count with a photo", "For Android · Works offline", photo credits |
+| 33.2–37 s | End card: Qotari AI, "Count with a photo", "For Android · Works offline", a jumping "Get it on Google Play" button, photo credit |
 
 This is a preview to gather feedback before launch. The rebar marks are what the app's model finds. The app doesn't
 count pipes or screws yet, so those two scenes show the photos' own hand-checked labels (every item has exactly one
@@ -29,7 +29,7 @@ objcounter/object-counter-uxmrk v2). The screw photo is
 `20220422131019620_jpg.rf.6e1ebb5dd45bb5afa14bda88a70c1f29.jpg` from the test split of roboflow-100/coins-1apki v2 (7 nuts,
 6 nails, 5 screws), resized to 1280x960.
 
-No download link yet: add one to the end card when the app is listed.
+The Google Play button was added at the owner's request ahead of the listing, to test reactions. It is drawn in the page, not Google's official badge file; swap in the official badge once the app is listed.
 
 Everything shown is real: the rebar photo is from the test split of the Rebar dataset (depo-rwawy, Roboflow Universe,
 CC BY 4.0; credited on the end card), the 246 marks are what the app's rebar model found on it, and the phone screens
@@ -55,7 +55,7 @@ Replace `__DETS__` in the page with the `dets` of rebar-mid.png from photos/refe
 `{"pipe":{"w":640,"h":640,"order":[...]},"screw":{"w":1280,"h":960,"order":[...]}}`, where each order lists the labels as
 `[cx,cy,w,h]` sorted by cy (put `pipe.png` and `screw.png` next to the page), then:
 
-    python3 src/music.py qotari-track.wav '{"dur":37,"drums_end":35,"final":36.5,"bell":17.9,"bells":[28.6,32.2],"cuts":[3,5,11.2,14,18.5,23,26,29.6,33.2],"clicks":[12.65],"ticks":[14.3,17.7],"more_ticks":[[26.35,28.55],[29.95,32.15]],"pops":[4.2,6.1,7.3,8.5,9.5,10.7,21.3,24.6],"crosses":[21.45],"end":33.2}'
+    python3 src/music.py qotari-track.wav '{"dur": 37, "drums_end": 35, "final": 36.5, "bell": 17.9, "bells": [28.6, 32.2], "cuts": [3, 5, 11.2, 14, 18.5, 23, 26, 29.6, 33.2], "clicks": [12.65], "ticks": [14.3, 17.7], "more_ticks": [[26.35, 28.55], [29.95, 32.15]], "pops": [4.2, 6.1, 7.3, 8.5, 9.5, 10.7, 21.3, 24.6, 33.8], "crosses": [21.45], "end": 33.2}'
     node src/shoot.js all frames flow-en.html
     ffmpeg -framerate 30 -i frames/f%04d.png -i qotari-track.wav -map 0:v -map 1:a -c:v libx264 -crf 18 -pix_fmt yuv420p \
       -af "loudnorm=I=-14:TP=-1.5:LRA=7" -c:a aac -b:a 192k -shortest -movflags +faststart qotari-promo-en.mp4
