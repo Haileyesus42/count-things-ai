@@ -75,6 +75,9 @@ def tick(f): return tone(f,.03,.012,'sine',.0005)
 for k,tt in enumerate(np.arange(TICKS[0],TICKS[1],0.045)): add(tick(1800+600*((tt-TICKS[0])/(TICKS[1]-TICKS[0]))),tt,0.07,((k%2)*2-1)*0.4)  # marks appearing
 def bell(f): n=int(1.4*SR); t=np.arange(n)/SR; return (np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*2.76*t)+.25*np.sin(2*np.pi*f*5.4*t))*env(n,.001,.45)
 add(bell(NOTE(88)),BELL,0.22); add(bell(NOTE(93)),BELL+.06,0.12)               # 246
+for b in CFG.get("bells",[]): add(bell(NOTE(88)),b,0.18); add(bell(NOTE(93)),b+.06,0.1)      # other totals
+for a0,a1 in CFG.get("more_ticks",[]):
+    for k,tt in enumerate(np.arange(a0,a1,0.06)): add(tick(1800+600*((tt-a0)/(a1-a0))),tt,0.06,((k%2)*2-1)*0.4)
 def pop(): return tone(900,.09,.03,'sine',.0005)*np.linspace(1,0,int(.09*SR))
 for p_ in POPS: add(pop(),p_,0.5)
 for x_ in CROSSES: add(tone(320,.12,.05,'tri'),x_,0.35)

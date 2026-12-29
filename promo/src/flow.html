@@ -65,6 +65,28 @@ body.am .cap .m{font-weight:700;line-height:1.5;letter-spacing:0}
   </div>
 </div>
 
+<div class="layer" id="pipe">
+  <div class="cap"><div class="m" id="t_pipe"></div><div class="s" id="s_pipe"></div></div>
+  <div style="position:absolute;left:60px;top:430px;width:960px;height:960px;border-radius:40px;overflow:hidden;border:2px solid var(--line)">
+    <img src="pipe.png" style="width:100%;height:100%"><canvas id="m_pipe" width="960" height="960" style="position:absolute;inset:0"></canvas>
+    <div id="l_pipe" style="position:absolute;left:0;right:0;height:6px;background:var(--amber);box-shadow:0 0 40px 12px rgba(255,176,32,.5)"></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;top:1440px;text-align:center">
+    <div id="c_pipe" style="font-family:'Barlow Condensed',Inter;font-weight:800;font-size:300px;line-height:.9">0</div>
+    <div id="u_pipe" style="font-size:56px;font-weight:700;color:var(--soft)"></div>
+  </div>
+</div>
+<div class="layer" id="screw">
+  <div class="cap"><div class="m" id="t_screw"></div><div class="s" id="s_screw"></div></div>
+  <div style="position:absolute;left:60px;top:520px;width:960px;height:720px;border-radius:40px;overflow:hidden;border:2px solid var(--line)">
+    <img src="screw.png" style="width:100%;height:100%"><canvas id="m_screw" width="960" height="720" style="position:absolute;inset:0"></canvas>
+    <div id="l_screw" style="position:absolute;left:0;right:0;height:6px;background:var(--amber);box-shadow:0 0 40px 12px rgba(255,176,32,.5)"></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;top:1440px;text-align:center">
+    <div id="c_screw" style="font-family:'Barlow Condensed',Inter;font-weight:800;font-size:300px;line-height:.9">0</div>
+    <div id="u_screw" style="font-size:56px;font-weight:700;color:var(--soft)"></div>
+  </div>
+</div>
 <div class="layer" id="end">
   <div style="position:absolute;left:0;right:0;top:540px;text-align:center">
     <div style="width:220px;height:220px;margin:0 auto 60px;border-radius:56px;background:var(--amber);display:grid;place-items:center">
@@ -75,27 +97,30 @@ body.am .cap .m{font-weight:700;line-height:1.5;letter-spacing:0}
     <div id="s_tag" style="font-family:Inter;font-size:42px;font-weight:600;color:var(--soft)"></div>
     <div style="margin-top:100px"><span class="pill"><span class="dot"></span><span id="t_plat" style="font-size:42px"></span></span></div>
   </div>
-  <div style="position:absolute;left:40px;right:40px;bottom:56px;text-align:center;font-family:Inter;font-size:22px;color:#6b7078">Rebar photo: "Rebar" dataset by depo-rwawy, Roboflow Universe, CC BY 4.0. Marks and count from the Qotari AI model.</div>
+  <div style="position:absolute;left:40px;right:40px;bottom:56px;text-align:center;font-family:Inter;font-size:22px;color:#6b7078">Photos from Roboflow Universe, CC BY 4.0: rebar ("Rebar", depo-rwawy), pipes ("object counter", objcounter), screws ("coins", Roboflow 100).<br>Rebar marks from the Qotari AI model; pipe and screw marks are the photos' hand-checked labels.</div>
 </div>
 
 <div class="bar" id="bar"></div>
 
 <script>
-const L="__L__", DETS=__DETS__;
+const L="__L__", DETS=__DETS__, MORE=__MORE__;
 const TX={
  en:{hook:["How many bars?",""],hand:["Counting by hand?<br>Slow. Easy to lose count.",""],
      open:["Open the app.<br>Pick your job.",""],browse:["Count what<br>your job needs.",""],rebar:["Choose<br>Rebar ends.",""],camera:["Point.<br>Tap.",""],scan:["Every bar, marked.",""],unit:"rebar ends",
      result:["Your total,<br>right on the photo.",""],fix:["Wrong mark?<br>Tap it.",""],history:["Save it.<br>Share the day.",""],
+     pipe:["Pipes too.",""],upipe:"pipes",screw:["Screws, nails, nuts.",""],uscrew:"on the table",
      off:"No internet needed",tag:["Count with a photo.",""],plat:"For Android · Works offline"},
  am:{hook:["ስንት ፌሮ አለ?","How many bars?"],hand:["በእጅ መቁጠር? ጊዜ ይፈጃል።","Counting by hand? Slow. Easy to lose count."],
      open:["ይክፈቱ። ሥራዎን ይምረጡ።","Open the app. Pick your job."],browse:["ሥራዎ የሚፈልገውን ይቁጠሩ።","Count what your job needs."],
      rebar:["«የፌሮ ጫፎች»ን ይምረጡ።","Choose Rebar ends."],camera:["ያነጣጥሩ። ይንኩ።","Point. Tap."],scan:["እያንዳንዱ ፌሮ ምልክት ይደረግበታል።","Every bar, marked."],unit:"የፌሮ ጫፎች",
      result:["ውጤቱ በፎቶው ላይ።","Your total, right on the photo."],fix:["ስህተት ካለ? ነካ ያድርጉት።","Wrong mark? Tap it."],
-     history:["ያስቀምጡ። የዕለቱን ያጋሩ።","Save it. Share the day."],off:"ኢንተርኔት አያስፈልግም",tag:["በፎቶ ይቁጠሩ።","Count with a photo."],plat:"ለAndroid · ያለ ኢንተርኔት ይሰራል"}}[L];
+     history:["ያስቀምጡ። የዕለቱን ያጋሩ።","Save it. Share the day."],pipe:["ቱቦዎችም።","Pipes too."],upipe:"ቱቦዎች",screw:["ብሎን፣ ሚስማር፣ ሁሉንም።","Screws, nails, nuts."],uscrew:"ጠረጴዛው ላይ",
+     off:"ኢንተርኔት አያስፈልግም",tag:["በፎቶ ይቁጠሩ።","Count with a photo."],plat:"ለAndroid · ያለ ኢንተርኔት ይሰራል"}}[L];
 document.body.className=L;
 const $=id=>document.getElementById(id);
 $('t_hook').innerHTML=TX.hook[0]; $('s_hook').innerHTML=TX.hook[1]; $('t_hand').innerHTML=TX.hand[0]; $('s_hand').innerHTML=TX.hand[1];
 $('t_scan').innerHTML=TX.scan[0]; $('s_scan').innerHTML=TX.scan[1]; $('t_unit').innerHTML=TX.unit; $('t_off').innerHTML=TX.off;
+for(const k of ['pipe','screw']){ $('t_'+k).innerHTML=TX[k][0]; $('s_'+k).innerHTML=TX[k][1]; $('u_'+k).innerHTML=TX['u'+k]; }
 $('t_tag').innerHTML=TX.tag[0]; $('s_tag').innerHTML=TX.tag[1]; $('t_plat').innerHTML=TX.plat;
 // taps in app-screen pixels (1080x2340), found in the real screenshots
 const JOB={en:[234,1880],am:[176,1880]}[L], SHUT=[539,2157], MARK=[144,685], SHARE={en:[738,631],am:[735,641]}[L];
@@ -109,7 +134,7 @@ const STEPS=[["camera0",3,5,"open",[[...JOB,1.2]],false],
   ["camera",11.2,14,"camera",[[...SHUT,1.3]],false],
   ["result",18.5,21.5,"result",[[...MARK,2.8]],false],["fix",21.5,23,"fix",[],true],["history",23,26,"history",[[...SHARE,1.6]],false]];
 const CAPKEY={camera:"camera",result:"result",fix:"fix",history:"history"};
-const DUR=30, F=0.3, K=612/1080, PX=220+14, PY=390+14;
+const DUR=37, F=0.3, K=612/1080, PX=220+14, PY=390+14;
 const cl=x=>x<0?0:x>1?1:x, ease=x=>1-Math.pow(1-cl(x),3), back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
 const order=DETS.slice().sort((a,b)=>a[1]-b[1]);
 function fade(a,b,t,first,last){let o=Math.min(ease((t-a)/F),1-ease((t-(b-F))/F)); if(first&&t<a+F)o=1; if(last&&t>b-F)o=1; return Math.max(0,o);}
@@ -119,7 +144,7 @@ window.render=function(t){
   $('t_hook').parentNode.style.transform=`scale(${0.9+0.1*back(t/0.5)})`;
   $('hook2').style.opacity=ease((t-1.2)/0.3);
   $('app').style.opacity=Math.max(fade(3,14,t),fade(18.5,26,t));
-  $('scan').style.opacity=fade(14,18.5,t); $('end').style.opacity=fade(26,30,t,false,true);
+  $('scan').style.opacity=fade(14,18.5,t); $('pipe').style.opacity=fade(26,29.6,t); $('screw').style.opacity=fade(29.6,33.2,t); $('end').style.opacity=fade(33.2,37,t,false,true);
   let tapOn=false;
   const vis={};
   for(let i=0;i<STEPS.length;i++){ const [sc,a,b,key,taps,cut]=STEPS[i]; const nextCut=STEPS[i+1]&&STEPS[i+1][5]&&STEPS[i+1][1]===b;
@@ -153,6 +178,14 @@ window.render=function(t){
     for(const d of order){ if(d[1]>y) break; n++; const r=Math.max(5,Math.min(14,Math.min(d[2],d[3])*sc*0.28)), s=Math.min(1,(y-d[1])/12+0.35);
       c.beginPath(); c.arc(d[0]*sc,d[1]*sc,r*s,0,7); c.fillStyle='#ffb020'; c.fill(); c.lineWidth=2.5; c.strokeStyle='#16181c'; c.stroke(); }
     const cnt=$('count'); cnt.textContent=n; const done=cl((l-3.7)/0.35);
+    cnt.style.transform=`scale(${p>=1?1+0.12*Math.sin(done*Math.PI):1})`; cnt.style.color=p>=1?'#ffb020':'#f4f4f1'; }
+  // pipes and screws: hand-checked labels of real photos, marked top to bottom
+  for(const [k,t0] of [['pipe',26],['screw',29.6]]){ const M=MORE[k], cv=$('m_'+k), W=cv.width, H=cv.height, sc=W/M.w, l=t-t0;
+    const p=cl((l-0.35)/2.2), y=p*M.h, c=cv.getContext('2d'); c.clearRect(0,0,W,H); let n=0;
+    $('l_'+k).style.top=(y*sc-3)+'px'; $('l_'+k).style.opacity=p>0&&p<1?1:0;
+    for(const d of M.order){ if(d[1]>y) break; n++; const r=Math.max(9,Math.min(16,Math.min(d[2],d[3])*sc*0.28)), z=Math.min(1,(y-d[1])/(12/sc)+0.35);
+      c.beginPath(); c.arc(d[0]*sc,d[1]*sc,r*z,0,7); c.fillStyle='#ffb020'; c.fill(); c.lineWidth=2.5; c.strokeStyle='#16181c'; c.stroke(); }
+    const cnt=$('c_'+k); cnt.textContent=n; const done=cl((l-2.55)/0.35);
     cnt.style.transform=`scale(${p>=1?1+0.12*Math.sin(done*Math.PI):1})`; cnt.style.color=p>=1?'#ffb020':'#f4f4f1'; }
   $('bar').style.transform=`scaleX(${t/DUR})`;
 };
